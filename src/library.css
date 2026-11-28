@@ -17,7 +17,7 @@
 .home-styles { color: white; scroll-margin-top: 1.5rem; }
 .section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.3rem; }
 .section-heading h2 { margin-top: .45rem; font-size: clamp(1.5rem, 4vw, 2rem); }
-.home-style-nav { margin-bottom: 1rem; }
+.home-style-nav { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: .65rem; }
 .home-style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .style-library-card { padding: 1.5rem; gap: 1rem; min-width: 0; scroll-margin-top: 1rem; }
 .style-library-mark { width: 2.5rem; height: .3rem; border-radius: 4px; background: var(--style-color); }
@@ -36,7 +36,7 @@
 .library-section-nav { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
 .library-layout { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
 .library-sidebar { margin: 0; position: sticky; top: 1.25rem; max-height: calc(100dvh - 2.5rem); overflow-y: auto; }
-.library-sidebar h1 { font-size: 1.65rem; margin-bottom: .5rem; }
+.library-sidebar h1, .library-sidebar h2 { font-size: 1.65rem; margin-bottom: .5rem; }
 .library-sidebar > p { line-height: 1.6; }
 .library-search, .library-type-filter { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.25rem; font-size: .9rem; }
 .library-search > span { display: flex; align-items: center; gap: .5rem; }
@@ -52,10 +52,10 @@
 .move-list-item span { font-size: .8rem; }
 .move-detail, .library-overview { min-width: 0; max-width: none; }
 .move-heading { margin: 1.5rem 0 0; }
-.move-heading h2, .library-overview h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .5rem 0 1rem; line-height: 1.2; }
-.move-heading h2:focus { outline: none; }
+.move-heading h1, .library-overview h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .5rem 0 1rem; line-height: 1.2; }
+.move-heading h1:focus { outline: none; }
 .verification-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-.lesson-badge { display: inline-block; border: 1px solid rgba(255,255,255,.45); border-radius: 20px; padding: .3rem .65rem; font-size: .78rem; line-height: 1.5; width: fit-content; }
+.lesson-badge { display: inline-block; border: 1px solid rgba(255,255,255,.45); border-radius: 20px; padding: .3rem .65rem; font-size: .875rem; line-height: 1.5; width: fit-content; }
 .move-description { font-size: 1.1rem; line-height: 1.75; }
 .lesson-context { margin-top: 1rem; line-height: 1.7; }
 .lesson-section { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.25); }
@@ -132,7 +132,7 @@
     .move-detail, .library-overview, .history-article, .library-directory { padding: 1.25rem; }
     .directory-styles { grid-template-columns: 1fr; }
     .move-description { font-size: 1rem; }
-    .lesson-badge { font-size: .75rem; }
+    .lesson-badge { font-size: .875rem; }
     .library-actions .btn { font-size: .9rem; padding: .75rem 1rem; }
     .lesson-section h3 { font-size: 1.15rem; }
     .move-pagination { flex-wrap: nowrap; }
@@ -140,4 +140,79 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .learning-shell *, .learning-shell *::before, .learning-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Product polish: a quieter shell, clear learning path and useful mobile tools. */
+.site-header { z-index: 5; text-align: left; margin-bottom: 1.75rem; }
+.header-masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.site-header .site-brand { margin: 0; font-size: 2.15rem; justify-content: flex-start; }
+.site-header .app-subtitle { text-align: left; font-size: .95rem; font-weight: 400; margin-top: .35rem; }
+.site-header .nav-buttons { justify-content: flex-start; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.2); }
+.site-header .btn-nav { min-height: 44px; }
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 100; transform: translateY(-200%); background: #ffe66d; color: #222; padding: .75rem 1rem; border-radius: 8px; }
+.skip-link:focus { transform: none; color: #222; }
+.app-content:focus { outline: none; }
+.account-navigation { position: relative; color: white; flex-shrink: 0; margin-left: auto; }
+.account-navigation summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .6rem .85rem; border: 1px solid rgba(255,255,255,.4); border-radius: 25px; cursor: pointer; font-size: .875rem; background: rgba(255,255,255,.1); list-style: none; }
+.account-navigation summary::-webkit-details-marker { display: none; }
+.account-navigation summary span { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-navigation[open] summary { background: rgba(255,255,255,.2); }
+.account-links { position: absolute; right: 0; top: calc(100% + .6rem); width: 15rem; max-width: calc(100vw - 2rem); display: flex; flex-direction: column; gap: .5rem; padding: .8rem; background: #35274f; border: 1px solid rgba(255,255,255,.35); border-radius: 15px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.account-links .btn { width: 100%; justify-content: flex-start; margin: 0; }
+.welcome-card { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.welcome-main { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; min-width: 0; }
+.welcome-route { border-left: 1px solid rgba(255,255,255,.35); padding-left: 2rem; }
+.welcome-route > .library-eyebrow { letter-spacing: .04em; line-height: 1.6; }
+.welcome-route ol { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-direction: column; gap: 1.4rem; }
+.welcome-route li { display: flex; flex-direction: column; gap: .35rem; }
+.welcome-route strong { font-size: 1.05rem; }
+.welcome-route li span { font-size: .95rem; line-height: 1.7; color: rgba(255,255,255,.9); }
+.style-starter { display: flex; flex-direction: column; gap: .35rem; border-top: 1px solid rgba(255,255,255,.3); border-bottom: 1px solid rgba(255,255,255,.3); padding: .9rem 0; color: white; font-weight: 600; line-height: 1.6; }
+.style-starter:hover { color: #ffe66d; }
+.style-starter span { font-weight: 400; font-size: .875rem; color: rgba(255,255,255,.9); }
+.learning-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; color: white; font-size: .875rem; padding: .5rem 0 1rem; }
+.learning-footer a { color: white; text-decoration: underline; text-underline-offset: 4px; padding: .5rem 0; }
+.lesson-jump-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: 1.5rem; border-block: 1px solid rgba(255,255,255,.25); }
+.lesson-jump-nav a { color: white; padding: .75rem .15rem; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+.lesson-section h3 { scroll-margin-top: 1.5rem; }
+.source-refs a { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; min-width: 28px; }
+.source-refs { vertical-align: middle; font-size: .875rem; }
+.move-list-item span { font-size: .875rem; }
+.source-note { font-size: .9rem; margin-top: .5rem; }
+.source-note summary, .video-review-note summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: .4rem 0; }
+.video-review-note { margin-top: .75rem; font-size: .9rem; }
+.video-review-note p { margin-top: .5rem; }
+.filter-context { line-height: 1.7; padding: 1rem; margin-top: 1rem; background: rgba(0,0,0,.15); border-left: 3px solid #ffe66d; }
+.lesson-position { text-align: center; font-size: .875rem; line-height: 1.5; margin-top: 1rem; }
+.mobile-move-switcher { display: none; }
+.library-empty { padding: 2rem 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.library-empty p { max-width: 45ch; line-height: 1.7; }
+.history-prose, .mechanics-list, .move-description, .lesson-context { max-width: 72ch; }
+.move-list-item, .directory-style, .library-entry { transition: background-color .18s ease, border-color .18s ease; }
+@media (max-width: 900px) {
+    .welcome-card { grid-template-columns: 1fr; gap: 2rem; }
+    .welcome-route { border-left: none; border-top: 1px solid rgba(255,255,255,.35); padding: 1.5rem 0 0; }
+    .welcome-route ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+}
+@media (max-width: 680px) {
+    .site-header { margin-bottom: 1.25rem; }
+    .site-header .site-brand { font-size: 1.65rem; gap: .4rem; }
+    .site-header .site-brand .title-icon { width: 26px; height: 26px; }
+    .site-header .app-subtitle { font-size: .875rem; margin-top: .6rem; }
+    .site-header .nav-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .account-navigation summary { padding: .5rem .6rem; font-size: .8rem; gap: .35rem; }
+    .account-navigation summary span { max-width: 5.5rem; }
+    .welcome-route ol { grid-template-columns: 1fr; }
+    .welcome-route li { padding-left: .9rem; border-left: 2px solid rgba(255,255,255,.45); }
+    .mobile-move-switcher { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .75rem; color: white; padding: .25rem 0; }
+    .mobile-move-switcher label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .5rem; font-size: .875rem; }
+    .mobile-move-switcher select { min-height: 44px; width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,.5); background: #42335e; color: white; padding: .65rem .75rem; font-family: inherit; font-size: 1rem; }
+    .mobile-move-switcher > a { min-height: 44px; font-size: .875rem; }
+    .lesson-jump-nav { gap: .25rem .75rem; }
+    .move-pagination { align-items: stretch; gap: .5rem; }
+    .move-pagination .btn { max-width: none; flex: 1; min-width: 0; }
+    .move-pagination > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .move-list-item, .directory-style, .library-entry { transition: none; }
 }

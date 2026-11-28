@@ -1,12 +1,37 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { pageTitle } from '../content/library';
 
 export default function RouteScrollReset() {
-    const { pathname } = useLocation();
+    const { pathname, key, hash } = useLocation();
+    const navigationType = useNavigationType();
+    const positions = useRef(new Map());
+    const lastPath = useRef(pathname);
     useEffect(() => {
-        // Changing filters should preserve position; opening another lesson or
-        // returning to the list should begin at the page's navigation.
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        document.title = pageTitle(pathname);
     }, [pathname]);
+    useEffect(() => {
+        const original = window.history.scrollRestoration;
+        window.history.scrollRestoration = 'manual';
+        return () => { window.history.scrollRestoration = original; };
+    }, []);
+    useLayoutEffect(() => {
+        const changedPage = lastPath.current !== pathname;
+        lastPath.current = pathname;
+        if (hash) {
+            let id;
+            try { id = decodeURIComponent(hash.slice(1)); } catch { id = hash.slice(1); }
+            document.getElementById(id)?.scrollIntoView({ block: 'start' });
+        } else if (navigationType === 'POP' && positions.current.has(key)) {
+            window.scrollTo({ top: positions.current.get(key), left: 0, behavior: 'instant' });
+        } else if (changedPage) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+        const saved = positions.current;
+        return () => {
+            saved.set(key, window.scrollY);
+            if (saved.size > 100) saved.delete(saved.keys().next().value);
+        };
+    }, [key, pathname, hash, navigationType]);
     return null;
 }

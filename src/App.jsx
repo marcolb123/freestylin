@@ -126,9 +126,9 @@ function MainPage() {
         <div className="app-container">
             <SiteHeader />
             
-            <div className="app-content">
+            <main className="app-content" id="main-content" tabIndex={-1}>
                 <PromptCard />
-            </div>
+            </main>
         </div>
     );
 }

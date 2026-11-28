@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import SourceMarkdown from '../components/SourceMarkdown';
-import { filterMoves, libraryStyles } from './library';
+import { filterMoves, libraryStyles, pageTitle } from './library';
 
 function pageAt(path) {
     vi.stubGlobal('navigator', { onLine: true });
@@ -43,6 +43,14 @@ describe('curated library content contract', () => {
         expect(filterMoves(house, { type: 'technique' }).map(move => move.id)).toContain('jack');
         expect(filterMoves(house, { query: 'Running Man' })).toEqual([]);
         expect(filterMoves(house, { query: 'no-such-movement' })).toEqual([]);
+        expect(filterMoves(house, { query: 'bourrée' }).map(move => move.id)).toEqual(filterMoves(house, { query: 'bourree' }).map(move => move.id));
+        expect(filterMoves(house, { query: 'Leňa' }).map(move => move.id)).toEqual(filterMoves(house, { query: 'Lena' }).map(move => move.id));
+    });
+
+    it('names browser tabs for the selected lesson and style history', () => {
+        expect(pageTitle('/library/house/jack')).toBe('Jack · House | Freestylin');
+        expect(pageTitle('/history/waacking')).toBe('Waacking history & culture | Freestylin');
+        expect(pageTitle('/practice')).toBe('Practice prompts | Freestylin');
     });
 });
 
@@ -92,6 +100,26 @@ describe('welcome and style → movement → detail routes', () => {
 
     it('keeps query filters on the detail-to-list path', () => {
         expect(pageAt('/library/house/jack?q=jack&type=technique')).toContain('/library/house?q=jack&amp;type=technique');
+    });
+
+    it('keeps adjacent lessons inside the active result set', () => {
+        const html = pageAt('/library/house/jack?type=technique');
+        const pagination = html.match(/<nav class="move-pagination"[\s\S]*?<\/nav>/)?.[0];
+        expect(pagination).not.toContain('href=');
+        expect(html).toContain('Lesson 1 of 1');
+        const outside = pageAt('/library/house/loose-legs?type=technique');
+        expect(outside).toContain('This lesson is outside your current filters.');
+    });
+
+    it('offers mobile switching, section links and one main lesson heading', () => {
+        const html = pageAt('/library/house/jack');
+        expect(html).toContain('aria-label="Switch House movement"');
+        expect(html).toContain('href="#mechanics-heading"');
+        expect(html).toContain('href="#sources-heading"');
+        expect(html).toContain('href="#main-content"');
+        expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+        // Music only mounts after the practice disclosure is opened.
+        expect(html).not.toContain('<iframe');
     });
 });
 

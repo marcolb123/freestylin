@@ -89,9 +89,38 @@ all 13 movement routes, all three cited histories, search/type filters, missing
 entries, retained filter links, and safe text-only Markdown rendering. These are
 server-rendered route checks, not browser click tests.
 
-Production build and automated tests pass. Lint has no errors; two existing
-effect-dependency warnings remain in the database prompt/favorites components.
+Production build and automated tests passed for the initial implementation.
+The subsequent audit-fix merge removed the earlier effect-dependency warnings.
 Responsive breakpoints and overflow rules were reviewed in source. Actual
 desktop/mobile visual checks and exact video playback inspection remain pending
 because the browser automation host was unavailable and native browser access
 could not establish a reliable current URL. No such checks are claimed passed.
+
+## Product polish pass
+
+The welcome page now includes a concise learning path and direct starting-lesson
+links. Primary navigation is separated from account actions. A skip link,
+larger metadata/citation targets, lesson section links, and a compact mobile
+movement selector improve access without changing the sourced content.
+
+Previous/Next stays inside active search/type results. A directly linked lesson
+outside those results explains the mismatch and offers a clear-filter action.
+Search normalizes accents and also matches source titles and teacher credits.
+Browser tabs name the active lesson; navigation remembers list scroll positions
+for Back/Forward and respects in-page source anchors. Practice embeds mount only
+when the user opens the practice tools.
+
+The active working brief for this pass is: preserve Freestylin's visual identity
+and sourced content; improve the welcome, browsing, lesson and history flows;
+test the result; document real limits; continue until a reviewable product
+milestone is ready. Browser and video verification are separate from automated
+source/render checks and must never be inferred from them.
+
+Final polish validation: **70 tests passed**, lint completed with no warnings or
+errors, and the production build passed using the lockfile versions (Vite
+7.3.8 / Vitest 4.1.12). `npm ci` synchronized the previously stale local install
+without changing dependency declarations or the lockfile. A temporary local
+production preview returned HTTP 200 for home, all three style libraries and
+representative details, each style history, practice, and the built JavaScript
+asset. A second source reviewer found no blocking issues. These checks do not
+replace real browser interaction, mobile screenshots or video inspection.
