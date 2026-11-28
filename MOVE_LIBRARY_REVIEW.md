@@ -1,0 +1,97 @@
+# Freestylin move-library review
+
+Reviewed 28 November 2026. This is an editorial catalogue of credited teaching
+versions, not a universal syllabus or an attribution of invention.
+
+## Implemented experience
+
+- `/` opens a welcome page using the existing graffiti background, typography,
+  gradient cards, style chips and account navigation.
+- `/library` and `/history` offer the three styles. Each style links directly to
+  its movements, cited history, and the existing practice prompts.
+- `/library/:style/:move` supports direct links, movement/type/teacher search,
+  source anchors, previous/next lessons, and a return link preserving filters.
+- At narrow widths, the browser and detail become a single column. Opening a
+  lesson hides the redundant sidebar; its return link restores the browser.
+- MongoDB practice prompts, account features, journal, music and metronome remain
+  available. Curated lessons load independently of the backend.
+
+## Written content and demonstrations
+
+**Verified exact demonstrations: none.** Browser access failed before footage
+could be inspected. A working source page, embedded link, matching title or
+search metadata is not evidence that visible video content matches a lesson.
+All candidate links remain explicitly **Video pending**, with separate notes on
+what is known. Pending candidates are never embedded as verified demonstrations.
+
+| Style | Entry | Classification | Written review | Exact demonstration |
+|---|---|---|---|---|
+| Waacking | Lines | Foundational technique | Source-reviewed | Pending — Rachel Lee / *SCAPE candidate |
+| Waacking | Overheads | Foundational technique | Source-reviewed | Pending — DanceWithAbby candidate |
+| Waacking | Rolls | Foundational technique | Source-reviewed | Pending — Sandra / Tuiwok Talento candidate |
+| Waacking | Posing | Broad foundational technique | Limited — direct article access blocked | Pending — no exact candidate selected |
+| Hip-Hop | Running Man | Named social move | Source-reviewed | Pending — video linked by STEEZY |
+| Hip-Hop | Roger Rabbit | Named social move | Source-reviewed | Pending — video linked by STEEZY |
+| Hip-Hop | Bart Simpson | Named social move | Source-reviewed | Pending — video linked by STEEZY |
+| Hip-Hop | Fila | Named social move | Source-reviewed | Pending — video linked by STEEZY |
+| House | Jack | Foundational mechanism | Source-reviewed | Pending — Jardy Santiago candidate |
+| House | Loose Legs | Named footwork | Source-reviewed | Pending — Jardy Santiago candidate |
+| House | Pas de Bourrée | Named footwork | Source-reviewed | Pending — Jardy Santiago candidate |
+| House | Shuffle | Named footwork | Source-reviewed | Pending — BANRI candidate |
+| House | Heel Step | Named footwork | Source-reviewed | Pending — BANRI candidate |
+
+Each record stores its direct source/candidate URLs, credits, checked date,
+step-level source references, and verification limitations in `src/content/`.
+Where the written explanation and candidate video use different teachers, they
+are not represented as a visually confirmed match of the same variation.
+
+## Historical and cultural review
+
+The three original Markdown files retain their cultural sections, inline
+citations and source lists. Agent dictionaries, simulated default counts,
+choreography examples and tournament scoring have been removed from these
+learning documents. Teaching rhythms remain only when credited to a lesson;
+they do not impose a universal duration on a movement.
+
+- Waacking: corrected the Nordic Journal article credit to **Alyssa Briteramos**.
+  Naomi Macalalad Bragin's separate research remains credited through UW Bothell.
+  Proctor/Manoel naming accounts remain qualified, and the Black and Latino queer
+  Los Angeles context is preserved. The old article PDF and city-planning report
+  were not fully accessible; the source review records this. Posing's direct
+  Dance Teacher page returned 403, so that entry has limited written verification.
+- Hip-Hop: preserves the distinction between hip-hop culture, breaking and later
+  social dance vocabulary. Smithsonian, Bronx Historical Society, Johnson,
+  Dimitriadis, RHASDA and ISTD were checked with the limits documented in the
+  history. The older Folklife URL was inaccessible; the newsletter PDF resolved
+  but was not re-read. No move inventor/era is supplied without evidence.
+- House: preserves Chicago music history and New York/New Jersey dance
+  transmission as related but distinct accounts. Knuckles, Media Burn, UC
+  Riverside and Virginia Tech support the review. Choose Chicago and the
+  Pentacle PDF could not be fully retrieved. Resident Advisor's film was not
+  watched; it is further reading, not a visually verified source in this review.
+
+## Maintenance
+
+Update a style's module and its Markdown history together. New records must have
+mechanics, 2–3 cues, a mistake, sources and independent written/video statuses.
+Use `move`, `technique` or `concept` explicitly. Unknown names or lineages should
+remain unknown rather than being filled from generic dance dictionaries.
+
+Before changing a video to `verified`, inspect its live page and visible footage,
+record the exact title, teacher/publisher, timestamp range and observation in
+`video.visualCheck: { checkedAt, note }`, and compare the demonstrated variation
+with the written mechanics. Metadata alone cannot pass this requirement.
+
+## Validation and remaining checks
+
+The automated suite covers the content/source-reference contract, home links,
+all 13 movement routes, all three cited histories, search/type filters, missing
+entries, retained filter links, and safe text-only Markdown rendering. These are
+server-rendered route checks, not browser click tests.
+
+Production build and automated tests pass. Lint has no errors; two existing
+effect-dependency warnings remain in the database prompt/favorites components.
+Responsive breakpoints and overflow rules were reviewed in source. Actual
+desktop/mobile visual checks and exact video playback inspection remain pending
+because the browser automation host was unavailable and native browser access
+could not establish a reliable current URL. No such checks are claimed passed.

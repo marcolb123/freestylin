@@ -34,3 +34,7 @@ dist-ssr
 
 # Markdown files
 *.md
+!Waacking.md
+!HipHop.md
+!House.md
+!MOVE_LIBRARY_REVIEW.md

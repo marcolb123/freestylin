@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./App.css";
 import { API_URL } from "./config";
 import { AuthContext, useAuth } from "./auth-context";
@@ -12,6 +12,11 @@ import JournalPage from "./JournalPage";
 import PracticeProvider from "./practice/PracticeProvider";
 import PracticePanel from "./practice/PracticePanel";
 import { usePractice } from "./practice/practice-context";
+import HomePage from "./HomePage";
+import LibraryPage from "./LibraryPage";
+import SiteHeader from "./components/SiteHeader";
+import RouteScrollReset from "./components/RouteScrollReset";
+import "./library.css";
 // Icons used directly in this file. The ones a drill can reference by name
 // live in src/icons.js.
 import {
@@ -81,8 +86,15 @@ export default function App() {
     return (
         <AuthProvider>
             <PracticeProvider>
+            <RouteScrollReset />
             <Routes>
-                <Route path="/" element={<MainPage />} />
+                <Route path="/" element={<HomePage />} />
+                <Route path="/library" element={<LibraryPage />} />
+                <Route path="/library/:styleId" element={<LibraryPage />} />
+                <Route path="/library/:styleId/:moveId" element={<LibraryPage />} />
+                <Route path="/history" element={<LibraryPage history />} />
+                <Route path="/history/:styleId" element={<LibraryPage history />} />
+                <Route path="/practice" element={<MainPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/submit" element={<SubmitPromptPage />} />
@@ -96,39 +108,9 @@ export default function App() {
 }
 
 function MainPage() {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-
     return (
         <div className="app-container">
-            <div className="app-header">
-                <h1 className="app-title">
-                    <Music className="title-icon" size={48}/> Freestylin <Music className="title-icon" size={48} />
-                </h1>
-                <p className="app-subtitle">An app to help build dancer's freestyle</p>
-                
-                <div className="nav-buttons">
-                    {user ? (
-                        <>
-                            <span>Welcome, {user.username}!</span>
-                            <button onClick={() => navigate('/favorites')} className="btn btn-nav">
-                                <Heart size={16} /> My Favorites
-                            </button>
-                            <button onClick={() => navigate('/journal')} className="btn btn-nav">
-                                <BookOpen size={16} /> Journal
-                            </button>
-                            <button onClick={() => navigate('/submit')} className="btn btn-nav">Submit Prompt</button>
-                            {user.isAdmin && <button onClick={() => navigate('/admin')} className="btn btn-nav">Admin</button>}
-                            <button onClick={logout} className="btn btn-nav">Logout</button>
-                        </>
-                    ) : (
-                        <>
-                            <button onClick={() => navigate('/login')} className="btn btn-nav">Login</button>
-                            <button onClick={() => navigate('/register')} className="btn btn-nav">Register</button>
-                        </>
-                    )}
-                </div>
-            </div>
+            <SiteHeader />
             
             <div className="app-content">
                 <PromptCard />
@@ -1062,6 +1044,7 @@ function FavoritesPage() {
 }
 
 function PromptCard() {
+    const [searchParams] = useSearchParams();
     // ─────────────────────────────────────────────────────────
     // 🔄 STATE VARIABLES: Track what's happening in the app
     // ─────────────────────────────────────────────────────────
@@ -1075,7 +1058,10 @@ function PromptCard() {
     const [prompts, setPrompts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [selectedStyle, setSelectedStyle] = useState(null);
+    const [selectedStyle, setSelectedStyle] = useState(() => {
+        const requested = searchParams.get('style');
+        return STYLE_META.some(style => style.name === requested) ? requested : null;
+    });
 
     // Only offer chips for styles that actually have prompts, so the filter
     // can't lead somewhere empty.
