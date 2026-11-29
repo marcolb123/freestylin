@@ -7,7 +7,7 @@ versions, not a universal syllabus or an attribution of invention.
 
 - `/` opens a welcome page using the existing graffiti background, typography,
   gradient cards, style chips and account navigation.
-- `/library` and `/history` offer the three styles. Each style links directly to
+- `/library` and `/history` offer the registered styles. Each style links directly to
   its movements, cited history, and the existing practice prompts.
 - `/library/:style/:move` supports direct links, movement/type/teacher search,
   source anchors, previous/next lessons, and a return link preserving filters.
@@ -124,3 +124,22 @@ production preview returned HTTP 200 for home, all three style libraries and
 representative details, each style history, practice, and the built JavaScript
 asset. A second source reviewer found no blocking issues. These checks do not
 replace real browser interaction, mobile screenshots or video inspection.
+
+## Krump addition — 29 November 2026
+
+Krump follows the same curated record and route architecture: a style card,
+searchable foundational techniques, movement details, cited history and links
+to its existing practice prompts/music. Stomp, Jab, Chest Pop and Arm Swing
+are the initial lessons. Each has step-level sources, practice cues, common
+mistakes and independent written/video review notes. All four demonstrations
+remain **Video pending** until visible content can be inspected.
+
+The current library contains four styles and 17 lessons. Earlier counts in this
+review describe the original three-style implementation. Krump's old agent
+counts, choreography and scoring do not appear in the human learning library.
+The original unsourced cultural claims have been replaced with qualified,
+inline-cited accounts and a source list, with review limits in `Krump.md`.
+
+Krump validation: 72 automated tests pass across all four styles; lint and the
+production build pass. These are source/server-render checks. No new browser
+visual or video-playback verification is claimed for this addition.

@@ -22,7 +22,7 @@ export default function HomePage() {
                     <aside className="welcome-route" aria-label="A place to start">
                         <p className="library-eyebrow">A little structure. More freedom.</p>
                         <ol>
-                            <li><strong>Find your style</strong><span>Waacking, Hip-Hop or House. Keep their roots in view.</span></li>
+                            <li><strong>Find your style</strong><span>Choose a dance and keep its roots in view.</span></li>
                             <li><strong>Get to know a movement</strong><span>Follow the pathway, feel the weight change, try the cues.</span></li>
                             <li><strong>Make it your own</strong><span>Put on music and bring one idea into your freestyle.</span></li>
                         </ol>
@@ -31,7 +31,7 @@ export default function HomePage() {
 
                 <section id="explore-styles" className="home-styles" aria-labelledby="styles-title">
                     <div className="section-heading">
-                        <div><p className="library-eyebrow">Three styles. Distinct roots.</p><h2 id="styles-title">Where do you want to start?</h2></div>
+                        <div><p className="library-eyebrow">Distinct styles. Distinct roots.</p><h2 id="styles-title">Where do you want to start?</h2></div>
                         <Link to="/history" className="btn btn-nav"><BookOpen size={17} /> History & culture</Link>
                     </div>
                     <nav className="genre-chips home-style-nav" aria-label="Explore a dance style">

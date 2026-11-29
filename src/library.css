@@ -18,7 +18,7 @@
 .section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.3rem; }
 .section-heading h2 { margin-top: .45rem; font-size: clamp(1.5rem, 4vw, 2rem); }
 .home-style-nav { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: .65rem; }
-.home-style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.home-style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
 .style-library-card { padding: 1.5rem; gap: 1rem; min-width: 0; scroll-margin-top: 1rem; }
 .style-library-mark { width: 2.5rem; height: .3rem; border-radius: 4px; background: var(--style-color); }
 .style-library-card h3 { font-size: 2rem; line-height: 1.2; }
@@ -92,7 +92,7 @@
 .library-directory { max-width: none; gap: 1rem; }
 .library-directory h1, .history-article > h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
 .library-directory > p { max-width: 65ch; line-height: 1.7; }
-.directory-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: .5rem; }
+.directory-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-top: .5rem; }
 .directory-style { flex-direction: column; align-items: start; text-align: left; padding: 1.25rem; }
 .directory-style strong { font-size: 1.4rem; }
 .directory-style span { font-size: .9rem; font-weight: 400; }
@@ -108,7 +108,7 @@
 .history-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .history-vocabulary { font-size: .95rem; }
 @media (max-width: 900px) {
-    .home-style-grid { grid-template-columns: 1fr; }
+    .home-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .style-library-card .library-actions { flex-direction: row; align-items: center; }
     .library-layout { grid-template-columns: minmax(190px, .8fr) minmax(0, 1.7fr); gap: 1rem; }
     .lesson-practice-grid { grid-template-columns: 1fr; gap: 0; }
@@ -131,6 +131,7 @@
     .library-section-nav > .library-text-link { flex-basis: 100%; font-size: .9rem; padding: .5rem 0; }
     .move-detail, .library-overview, .history-article, .library-directory { padding: 1.25rem; }
     .directory-styles { grid-template-columns: 1fr; }
+    .home-style-grid { grid-template-columns: 1fr; }
     .move-description { font-size: 1rem; }
     .lesson-badge { font-size: .875rem; }
     .library-actions .btn { font-size: .9rem; padding: .75rem 1rem; }

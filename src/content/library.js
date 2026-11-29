@@ -1,10 +1,11 @@
 import { waacking } from './waacking';
 import { hiphop } from './hiphop';
 import { house } from './house';
+import { krump } from './krump';
 
 // Curated teaching content is versioned with the site. User-submitted practice
 // prompts remain in MongoDB; neither a seed nor a migration is needed here.
-export const libraryStyles = [waacking, hiphop, house].map(style => ({
+export const libraryStyles = [waacking, hiphop, house, krump].map(style => ({
     ...style,
     moves: style.moves.map(move => ({ ...move, style: style.name })),
 }));

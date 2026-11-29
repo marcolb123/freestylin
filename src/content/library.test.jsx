@@ -12,7 +12,7 @@ function pageAt(path) {
 
 describe('curated library content contract', () => {
     it('keeps each style distinct and every movement backed by resolvable sources', () => {
-        expect(new Set(libraryStyles.map(style => style.id)).size).toBe(3);
+        expect(new Set(libraryStyles.map(style => style.id)).size).toBe(4);
         for (const style of libraryStyles) {
             expect(new Set(style.moves.map(move => move.id)).size).toBe(style.moves.length);
             for (const move of style.moves) {
@@ -51,6 +51,16 @@ describe('curated library content contract', () => {
         expect(pageTitle('/library/house/jack')).toBe('Jack · House | Freestylin');
         expect(pageTitle('/history/waacking')).toBe('Waacking history & culture | Freestylin');
         expect(pageTitle('/practice')).toBe('Practice prompts | Freestylin');
+        expect(pageTitle('/history/krump')).toBe('Krump history & culture | Freestylin');
+    });
+
+    it('connects Krump foundations to its own history and existing practice flow', () => {
+        const krump = libraryStyles.find(style => style.id === 'krump');
+        expect(krump.moves.map(move => move.name)).toEqual(expect.arrayContaining(['Stomp', 'Jab', 'Chest Pop', 'Arm Swing']));
+        const html = pageAt('/library/krump');
+        expect(html).toContain('href="/history/krump"');
+        expect(html).toContain('href="/practice?style=Krump"');
+        expect(html).not.toContain('/library/krump/running-man');
     });
 });
 

@@ -11,8 +11,9 @@ import { styleColor } from '../styles';
 import waackingHistory from '../Waacking.md?raw';
 import hiphopHistory from '../HipHop.md?raw';
 import houseHistory from '../House.md?raw';
+import krumpHistory from '../Krump.md?raw';
 
-const histories = { waacking: waackingHistory, 'hip-hop': hiphopHistory, house: houseHistory };
+const histories = { waacking: waackingHistory, 'hip-hop': hiphopHistory, house: houseHistory, krump: krumpHistory };
 
 function ExternalSource({ href, children, ...props }) {
     return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}<ExternalLink size={13} aria-hidden="true" /></a>;
