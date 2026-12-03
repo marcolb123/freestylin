@@ -5,8 +5,8 @@ versions, not a universal syllabus or an attribution of invention.
 
 ## Implemented experience
 
-- `/` opens a welcome page using the existing graffiti background, typography,
-  gradient cards, style chips and account navigation.
+- `/` opens a jam-flyer welcome page: a style lineup, a practice entry and account
+  navigation, using the shared design system described in `docs/redesign/NOTES.md`.
 - `/library` and `/history` offer the registered styles. Each style links directly to
   its movements, cited history, and the existing practice prompts.
 - `/library/:style/:move` supports direct links, movement/type/teacher search,

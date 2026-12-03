@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { headingId, stripFrontmatter } from '../content/markdown-outline';
 
 // A deliberately small, text-only Markdown renderer for the authored histories.
 // React escapes all text; raw HTML is never interpreted. Links are allowlisted.
@@ -26,7 +27,7 @@ function inline(text) {
 }
 
 export default function SourceMarkdown({ text }) {
-    const clean = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+    const clean = stripFrontmatter(text);
     const lines = clean.split(/\r?\n/);
     const blocks = [];
     for (let i = 0; i < lines.length; i++) {
@@ -49,7 +50,7 @@ export default function SourceMarkdown({ text }) {
             const heading = line.replace(/^#{1,6}\s+/, '');
             const Heading = line.startsWith('###') ? 'h3' : 'h2';
             // The page already names the selected style.
-            if (!/^# /.test(line)) blocks.push(<Heading key={i}>{inline(heading)}</Heading>);
+            if (!/^# /.test(line)) blocks.push(<Heading key={i} id={Heading === 'h2' ? headingId(heading) : undefined}>{inline(heading)}</Heading>);
         } else if (/^[-*] /.test(line) || /^\d+\. /.test(line)) {
             const ordered = /^\d+\. /.test(line);
             const items = [];
