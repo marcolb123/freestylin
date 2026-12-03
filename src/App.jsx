@@ -16,6 +16,7 @@ import { usePractice } from "./practice/practice-context";
 import HomePage from "./HomePage";
 import LibraryPage from "./LibraryPage";
 import SiteHeader from "./components/SiteHeader";
+import SiteFooter from "./components/SiteFooter";
 import RouteScrollReset from "./components/RouteScrollReset";
 import "./library.css";
 // Icons used directly in this file. The ones a drill can reference by name
@@ -25,7 +26,6 @@ import {
     Lightbulb,
     Youtube,
     Trash2,
-    Music,
     Dumbbell,
     RotateCw,
     Heart,
@@ -123,12 +123,31 @@ export default function App() {
 
 function MainPage() {
     return (
-        <div className="app-container">
+        <div className="site-shell">
             <SiteHeader />
-            
-            <main className="app-content" id="main-content" tabIndex={-1}>
+            <main className="site-main page practice-page" id="main-content" tabIndex={-1}>
+                <header className="page-head page-head-compact">
+                    <p className="kicker"><Sparkles size={16} aria-hidden="true" /> Spin · Count · Dance</p>
+                    <h1 className="display page-title">Practice prompts</h1>
+                </header>
                 <PromptCard />
             </main>
+            <SiteFooter />
+        </div>
+    );
+}
+
+function AuthShell({ title, children }) {
+    return (
+        <div className="site-shell">
+            <SiteHeader />
+            <main className="site-main page auth-page" id="main-content" tabIndex={-1}>
+                <section className="panel auth-panel" aria-labelledby="auth-title">
+                    <h1 id="auth-title" className="display page-title">{title}</h1>
+                    {children}
+                </section>
+            </main>
+            <SiteFooter />
         </div>
     );
 }
@@ -154,15 +173,14 @@ function LoginPage() {
     };
 
     return (
-        <div className="auth-page">
+        <AuthShell title="Log in">
             <form onSubmit={handleSubmit} className="auth-form">
-                <h2>Login</h2>
-                <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-                <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
-                <button type="submit" className="btn btn-spin">Login</button>
-                <Link to="/register">Don't have an account? Register</Link>
+                <label className="field">Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+                <label className="field">Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
+                <button type="submit" className="btn btn-primary btn-block">Log in</button>
+                <Link to="/register" className="text-link">Don't have an account? Register</Link>
             </form>
-        </div>
+        </AuthShell>
     );
 }
 
@@ -188,16 +206,15 @@ function RegisterPage() {
     };
 
     return (
-        <div className="auth-page">
+        <AuthShell title="Register">
             <form onSubmit={handleSubmit} className="auth-form">
-                <h2>Register</h2>
-                <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} required />
-                <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-                <input type="password" minLength={8} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
-                <button type="submit" className="btn btn-spin">Register</button>
-                <Link to="/login">Already have an account? Login</Link>
+                <label className="field">Username<input type="text" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required /></label>
+                <label className="field">Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+                <label className="field">Password <span className="meta">At least 8 characters</span><input type="password" autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required /></label>
+                <button type="submit" className="btn btn-primary btn-block">Register</button>
+                <Link to="/login" className="text-link">Already have an account? Log in</Link>
             </form>
-        </div>
+        </AuthShell>
     );
 }
 
@@ -289,200 +306,104 @@ function SubmitPromptPage() {
     };
 
     return (
-        <div className="auth-page">
-            <form onSubmit={handleSubmit} className="submit-form" style={{ maxWidth: '800px', padding: '2rem' }}>
-                <h2>Submit New Prompt</h2>
-                
-                {message.text && (
-                    <div style={{ 
-                        padding: '1rem', 
-                        marginBottom: '1rem', 
-                        borderRadius: '8px',
-                        backgroundColor: message.type === 'success' ? '#d4edda' : '#f8d7da',
-                        color: message.type === 'success' ? '#155724' : '#721c24'
-                    }}>
-                        {message.text}
-                    </div>
-                )}
+        <div className="site-shell">
+            <SiteHeader />
+            <main className="site-main page" id="main-content" tabIndex={-1}>
+                <header className="page-head">
+                    <p className="kicker">Share a practice idea</p>
+                    <h1 className="display page-title">Submit a prompt</h1>
+                    <p className="standfirst">New prompts are reviewed before they appear in Practice.</p>
+                </header>
+                <form onSubmit={handleSubmit} className="panel submit-form">
+                    {message.text && (
+                        <p className={`notice ${message.type === 'success' ? 'notice-success' : 'notice-error'}`} role={message.type === 'success' ? 'status' : 'alert'}>{message.text}</p>
+                    )}
 
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Label *</label>
-                    <input 
-                        type="text" 
-                        placeholder="e.g., Bounce, Waves, Isolations" 
-                        value={formData.label} 
-                        onChange={e => setFormData({...formData, label: e.target.value})} 
-                        required 
-                        style={{ width: '100%', padding: '0.5rem', fontSize: '1rem' }}
-                    />
-                </div>
+                    <label className="field">Label *
+                        <input type="text" placeholder="e.g., Bounce, Waves, Isolations" value={formData.label} onChange={e => setFormData({...formData, label: e.target.value})} required />
+                    </label>
 
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Description *</label>
-                    <textarea
-                        placeholder="Brief description of the dance concept"
-                        value={formData.description}
-                        onChange={e => setFormData({...formData, description: e.target.value})}
-                        required
-                        rows={3}
-                        style={{ width: '100%', padding: '0.5rem', fontSize: '1rem' }}
-                    />
-                </div>
+                    <label className="field">Description *
+                        <textarea placeholder="Brief description of the dance concept" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} required rows={3} />
+                    </label>
 
-                {/* Style — without this every submission silently defaults to Foundation */}
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Style</label>
-                    <div className="genre-chips">
-                        {STYLE_META.map(style => {
-                            const selected = formData.style === style.name;
-                            return (
-                                <button
-                                    type="button"
-                                    key={style.name}
-                                    className={`genre-chip ${selected ? 'active' : ''}`}
-                                    aria-pressed={selected}
-                                    onClick={() => setFormData({ ...formData, style: style.name })}
-                                    style={{
-                                        backgroundColor: selected ? style.color : 'rgba(255, 255, 255, 0.1)',
-                                        borderColor: style.color,
-                                        color: selected ? '#222' : undefined
-                                    }}
-                                >
-                                    {style.name}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    <small style={{ display: 'block', marginTop: '0.5rem', opacity: 0.75 }}>
-                        Pick "Foundation" for fundamentals that belong to every style.
-                    </small>
-                </div>
-
-                {/* Tips Section */}
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Tips</label>
-                    {formData.tips.map((tip, index) => (
-                        <div key={index} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                            <input 
-                                type="text" 
-                                placeholder={`Tip ${index + 1}`}
-                                value={tip}
-                                onChange={e => updateTip(index, e.target.value)}
-                                style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
-                            />
-                            {formData.tips.length > 1 && (
-                                <button type="button" onClick={() => removeTip(index)} className="btn btn-toggle" style={{ padding: '0.5rem 1rem' }}>
-                                    <Trash2 size={16} />
-                                </button>
-                            )}
-                        </div>
-                    ))}
-                    <button type="button" onClick={addTip} className="btn btn-toggle" style={{ marginTop: '0.5rem' }}>
-                        + Add Tip
-                    </button>
-                </div>
-
-                {/* Drills Section */}
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Drills</label>
-                    {formData.drills.map((drill, index) => (
-                        <div key={index} style={{ marginBottom: '1rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '8px' }}>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
-                                <select 
-                                    value={drill.icon}
-                                    onChange={e => updateDrill(index, 'icon', e.target.value)}
-                                    style={{ padding: '0.5rem', fontSize: '1rem' }}
-                                >
-                                    {availableIcons.map(icon => (
-                                        <option key={icon} value={icon}>{icon}</option>
-                                    ))}
-                                </select>
-                                {formData.drills.length > 1 && (
-                                    <button type="button" onClick={() => removeDrill(index)} className="btn btn-toggle" style={{ padding: '0.5rem 1rem' }}>
-                                        <Trash2 size={16} />
+                    {/* Style — without this every submission silently defaults to Foundation */}
+                    <fieldset className="field-group">
+                        <legend>Style</legend>
+                        <div className="genre-chips">
+                            {STYLE_META.map(style => {
+                                const selected = formData.style === style.name;
+                                return (
+                                    <button type="button" key={style.name} className={`genre-chip ${selected ? 'active' : ''}`} aria-pressed={selected} onClick={() => setFormData({ ...formData, style: style.name })} style={{ '--chip-color': style.color }}>
+                                        {style.name}
                                     </button>
+                                );
+                            })}
+                        </div>
+                        <p className="meta">Pick "Foundation" for fundamentals that belong to every style.</p>
+                    </fieldset>
+
+                    {/* Tips Section */}
+                    <fieldset className="field-group">
+                        <legend>Tips</legend>
+                        {formData.tips.map((tip, index) => (
+                            <div key={index} className="repeat-row">
+                                <input className="input" type="text" aria-label={`Tip ${index + 1}`} placeholder={`Tip ${index + 1}`} value={tip} onChange={e => updateTip(index, e.target.value)} />
+                                {formData.tips.length > 1 && (
+                                    <button type="button" onClick={() => removeTip(index)} className="btn btn-secondary" aria-label={`Remove tip ${index + 1}`}><Trash2 size={16} aria-hidden="true" /></button>
                                 )}
                             </div>
-                            <textarea 
-                                placeholder={`Drill ${index + 1} description`}
-                                value={drill.text}
-                                onChange={e => updateDrill(index, 'text', e.target.value)}
-                                rows={3}
-                                style={{ width: '100%', padding: '0.5rem', fontSize: '1rem' }}
-                            />
-                        </div>
-                    ))}
-                    <button type="button" onClick={addDrill} className="btn btn-toggle">
-                        + Add Drill
-                    </button>
-                </div>
+                        ))}
+                        <button type="button" onClick={addTip} className="btn btn-secondary btn-sm">+ Add tip</button>
+                    </fieldset>
 
-                {/* Links Section */}
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Resource Links</label>
-                    {formData.links.map((link, index) => (
-                        <div key={index} style={{ marginBottom: '1rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '8px' }}>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
-                                <input 
-                                    type="text" 
-                                    placeholder="Link title (e.g., Tutorial video)"
-                                    value={link.title}
-                                    onChange={e => updateLink(index, 'title', e.target.value)}
-                                    style={{ flex: 1, padding: '0.5rem', fontSize: '1rem' }}
-                                />
-                                {formData.links.length > 1 && (
-                                    <button type="button" onClick={() => removeLink(index)} className="btn btn-toggle" style={{ padding: '0.5rem 1rem' }}>
-                                        <Trash2 size={16} />
-                                    </button>
-                                )}
-                            </div>
-                            
-                            {/* Resource Type Selector */}
-                            <div style={{ marginBottom: '0.5rem' }}>
-                                <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.9rem', fontWeight: '600' }}>Resource Type</label>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                                        <input 
-                                            type="radio" 
-                                            name={`linkType${index}`}
-                                            value="youtube"
-                                            checked={link.type === 'youtube'}
-                                            onChange={e => updateLink(index, 'type', e.target.value)}
-                                        />
-                                        <Youtube size={16} /> YouTube Video
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                                        <input 
-                                            type="radio" 
-                                            name={`linkType${index}`}
-                                            value="website"
-                                            checked={link.type === 'website'}
-                                            onChange={e => updateLink(index, 'type', e.target.value)}
-                                        />
-                                        <LinkIcon size={16} /> Website Link
-                                    </label>
+                    {/* Drills Section */}
+                    <fieldset className="field-group">
+                        <legend>Drills</legend>
+                        {formData.drills.map((drill, index) => (
+                            <div key={index} className="repeat-block">
+                                <div className="repeat-row">
+                                    <select className="input" aria-label={`Drill ${index + 1} icon`} value={drill.icon} onChange={e => updateDrill(index, 'icon', e.target.value)}>
+                                        {availableIcons.map(icon => <option key={icon} value={icon}>{icon}</option>)}
+                                    </select>
+                                    {formData.drills.length > 1 && (
+                                        <button type="button" onClick={() => removeDrill(index)} className="btn btn-secondary" aria-label={`Remove drill ${index + 1}`}><Trash2 size={16} aria-hidden="true" /></button>
+                                    )}
                                 </div>
+                                <textarea className="input" aria-label={`Drill ${index + 1} description`} placeholder={`Drill ${index + 1} description`} value={drill.text} onChange={e => updateDrill(index, 'text', e.target.value)} rows={3} />
                             </div>
-                            
-                            <input 
-                                type="url" 
-                                placeholder={link.type === 'youtube' ? 'https://youtube.com/watch?v=...' : 'https://example.com/...'}
-                                value={link.url}
-                                onChange={e => updateLink(index, 'url', e.target.value)}
-                                style={{ width: '100%', padding: '0.5rem', fontSize: '1rem' }}
-                            />
-                        </div>
-                    ))}
-                    <button type="button" onClick={addLink} className="btn btn-toggle">
-                        + Add Link
-                    </button>
-                </div>
+                        ))}
+                        <button type="button" onClick={addDrill} className="btn btn-secondary btn-sm">+ Add drill</button>
+                    </fieldset>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '2rem' }}>
-                    <button type="submit" className="btn btn-spin">Submit for Review</button>
-                    <button type="button" onClick={() => navigate('/')} className="btn btn-toggle">Cancel</button>
-                </div>
-            </form>
+                    {/* Links Section */}
+                    <fieldset className="field-group">
+                        <legend>Resource links</legend>
+                        {formData.links.map((link, index) => (
+                            <div key={index} className="repeat-block">
+                                <div className="repeat-row">
+                                    <input className="input" type="text" aria-label={`Link ${index + 1} title`} placeholder="Link title (e.g., Tutorial video)" value={link.title} onChange={e => updateLink(index, 'title', e.target.value)} />
+                                    {formData.links.length > 1 && (
+                                        <button type="button" onClick={() => removeLink(index)} className="btn btn-secondary" aria-label={`Remove link ${index + 1}`}><Trash2 size={16} aria-hidden="true" /></button>
+                                    )}
+                                </div>
+                                <div className="radio-row" role="radiogroup" aria-label={`Link ${index + 1} resource type`}>
+                                    <label><input type="radio" name={`linkType${index}`} value="youtube" checked={link.type === 'youtube'} onChange={e => updateLink(index, 'type', e.target.value)} /> <Youtube size={16} aria-hidden="true" /> YouTube video</label>
+                                    <label><input type="radio" name={`linkType${index}`} value="website" checked={link.type === 'website'} onChange={e => updateLink(index, 'type', e.target.value)} /> <LinkIcon size={16} aria-hidden="true" /> Website link</label>
+                                </div>
+                                <input className="input" type="url" aria-label={`Link ${index + 1} URL`} placeholder={link.type === 'youtube' ? 'https://youtube.com/watch?v=...' : 'https://example.com/...'} value={link.url} onChange={e => updateLink(index, 'url', e.target.value)} />
+                            </div>
+                        ))}
+                        <button type="button" onClick={addLink} className="btn btn-secondary btn-sm">+ Add link</button>
+                    </fieldset>
+
+                    <div className="form-actions">
+                        <button type="submit" className="btn btn-primary">Submit for review</button>
+                        <button type="button" onClick={() => navigate('/')} className="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </main>
+            <SiteFooter />
         </div>
     );
 }
@@ -557,235 +478,116 @@ function AdminDashboard() {
         return allPrompts.filter(p => p.status === filter);
     };
 
+    const statusTag = (status) => <span className={`tag status-tag status-${status}`}>{status}</span>;
+
     return (
-        <div className="admin-dashboard">
-            <h1>Admin Dashboard</h1>
-            {error && <p role="alert">{error}</p>}
-            <button onClick={() => navigate('/')} className="btn btn-toggle">Back to Home</button>
-            
-            {stats && (
-                <div className="stats-grid">
-                    <div className="stat-card">
-                        <h3>Total Prompts</h3>
-                        <p>{stats.totalPrompts}</p>
-                    </div>
-                    <div className="stat-card">
-                        <h3>Total Users</h3>
-                        <p>{stats.totalUsers}</p>
-                    </div>
-                    <div className="stat-card">
-                        <h3>Total Views</h3>
-                        <p>{stats.totalViews}</p>
-                    </div>
-                    <div className="stat-card">
-                        <h3>Total Likes</h3>
-                        <p>{stats.totalLikes}</p>
-                    </div>
-                </div>
-            )}
+        <div className="site-shell">
+            <SiteHeader />
+            <main className="site-main page admin-dashboard" id="main-content" tabIndex={-1}>
+                <header className="page-head">
+                    <p className="kicker">Moderation</p>
+                    <h1 className="display page-title">Admin dashboard</h1>
+                    <button onClick={() => navigate('/')} className="btn btn-secondary btn-sm">Back to home</button>
+                </header>
+                {error && <p className="notice notice-error" role="alert">{error}</p>}
 
-            <h2>Prompt Management</h2>
-            <div style={{ marginBottom: '1rem' }}>
-                <button onClick={() => setFilter('pending')} className={`btn ${filter === 'pending' ? 'btn-spin' : 'btn-toggle'}`}>
-                    Pending ({prompts.length})
-                </button>
-                <button onClick={() => setFilter('approved')} className={`btn ${filter === 'approved' ? 'btn-spin' : 'btn-toggle'}`} style={{ marginLeft: '0.5rem' }}>
-                    Approved
-                </button>
-                <button onClick={() => setFilter('rejected')} className={`btn ${filter === 'rejected' ? 'btn-spin' : 'btn-toggle'}`} style={{ marginLeft: '0.5rem' }}>
-                    Rejected
-                </button>
-                <button onClick={() => setFilter('all')} className={`btn ${filter === 'all' ? 'btn-spin' : 'btn-toggle'}`} style={{ marginLeft: '0.5rem' }}>
-                    All ({allPrompts.length})
-                </button>
-            </div>
-
-            <div className="prompts-list">
-                {getFilteredPrompts().length === 0 ? (
-                    <p>No prompts in this category</p>
-                ) : (
-                    getFilteredPrompts().map(prompt => (
-                        <div key={prompt._id} className="prompt-item" style={{ position: 'relative' }}>
-                            <span style={{ 
-                                position: 'absolute', 
-                                top: '10px', 
-                                right: '10px', 
-                                padding: '4px 8px', 
-                                borderRadius: '4px',
-                                fontSize: '0.8rem',
-                                backgroundColor: prompt.status === 'approved' ? '#d4edda' : prompt.status === 'rejected' ? '#f8d7da' : '#fff3cd',
-                                color: prompt.status === 'approved' ? '#155724' : prompt.status === 'rejected' ? '#721c24' : '#856404'
-                            }}>
-                                {prompt.status}
-                            </span>
-                            <h3>{prompt.label}</h3>
-                            <p>{prompt.description}</p>
-                            <p style={{ fontSize: '0.9rem', color: '#666' }}>
-                                Tips: {prompt.tips?.length || 0} | Drills: {prompt.drills?.length || 0} | Links: {prompt.links?.length || 0}
-                            </p>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '1rem' }}>
-                                <button onClick={() => viewDetails(prompt)} className="btn btn-toggle">View Details</button>
-                                {prompt.status === 'pending' && (
-                                    <>
-                                        <button onClick={() => approvePrompt(prompt._id)} className="btn btn-spin">Approve</button>
-                                        <button onClick={() => rejectPrompt(prompt._id)} className="btn btn-ai">Reject</button>
-                                    </>
-                                )}
-                                {showDeleteConfirm === prompt._id ? (
-                                    <>
-                                        <button onClick={() => deletePrompt(prompt._id)} className="btn btn-ai">Confirm Delete</button>
-                                        <button onClick={() => setShowDeleteConfirm(null)} className="btn btn-toggle">Cancel</button>
-                                    </>
-                                ) : (
-                                    <button onClick={() => setShowDeleteConfirm(prompt._id)} className="btn btn-toggle">
-                                        <Trash2 size={16} />
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    ))
+                {stats && (
+                    <dl className="stats-grid">
+                        <div className="stat-card"><dt>Total prompts</dt><dd>{stats.totalPrompts}</dd></div>
+                        <div className="stat-card"><dt>Total users</dt><dd>{stats.totalUsers}</dd></div>
+                        <div className="stat-card"><dt>Total views</dt><dd>{stats.totalViews}</dd></div>
+                        <div className="stat-card"><dt>Total likes</dt><dd>{stats.totalLikes}</dd></div>
+                    </dl>
                 )}
-            </div>
 
-            {/* Prompt Details Modal */}
-            {showDetails && selectedPrompt && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    backgroundColor: 'rgba(0,0,0,0.8)',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000,
-                    padding: '1rem'
-                }}>
-                    <div style={{
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        padding: '2rem',
-                        borderRadius: '20px',
-                        maxWidth: '600px',
-                        maxHeight: '80vh',
-                        overflow: 'auto',
-                        width: '90%',
-                        color: 'white',
-                        boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)'
-                    }}>
-                        <h2 style={{ marginTop: 0, marginBottom: '1rem', fontSize: '2rem' }}>{selectedPrompt.label}</h2>
-                        
-                        <div style={{ 
-                            background: 'rgba(255, 255, 255, 0.1)', 
-                            padding: '0.75rem', 
-                            borderRadius: '8px',
-                            marginBottom: '1rem'
-                        }}>
-                            <p style={{ margin: 0 }}><strong>Status:</strong> {selectedPrompt.status}</p>
-                        </div>
-                        
-                        <p style={{ marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                            <strong>Description:</strong> {selectedPrompt.description}
-                        </p>
-                        
-                        {selectedPrompt.tips?.length > 0 && (
-                            <div style={{ marginBottom: '1.5rem' }}>
-                                <h3 style={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    gap: '8px',
-                                    fontSize: '1.3rem',
-                                    marginBottom: '0.75rem'
-                                }}>
-                                    <Lightbulb size={20} /> Tips:
-                                </h3>
-                                <ul style={{ 
-                                    margin: 0, 
-                                    paddingLeft: '1.5rem',
-                                    lineHeight: '1.8'
-                                }}>
-                                    {selectedPrompt.tips.map((tip, i) => (
-                                        <li key={i} style={{ marginBottom: '0.5rem' }}>{tip}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                        
-                        {selectedPrompt.drills?.length > 0 && (
-                            <div style={{ marginBottom: '1.5rem' }}>
-                                <h3 style={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    gap: '8px',
-                                    fontSize: '1.3rem',
-                                    marginBottom: '0.75rem'
-                                }}>
-                                    <Dumbbell size={20} /> Drills:
-                                </h3>
-                                <ul style={{ 
-                                    margin: 0, 
-                                    paddingLeft: '1.5rem',
-                                    lineHeight: '1.8'
-                                }}>
-                                    {selectedPrompt.drills.map((drill, i) => (
-                                        <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                            <strong>{drill.icon}:</strong> {drill.text}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                        
-                        {selectedPrompt.links?.length > 0 && (
-                            <div style={{ marginBottom: '1.5rem' }}>
-                                <h3 style={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    gap: '8px',
-                                    fontSize: '1.3rem',
-                                    marginBottom: '0.75rem'
-                                }}>
-                                    <LinkIcon size={20} /> Resource Links:
-                                </h3>
-                                <ul style={{ 
-                                    margin: 0, 
-                                    paddingLeft: '1.5rem',
-                                    lineHeight: '1.8'
-                                }}>
-                                    {selectedPrompt.links.map((link, i) => (
-                                        <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                            <a 
-                                                href={isWebUrl(link.url) ? link.url : undefined}
-                                                target="_blank" 
-                                                rel="noopener noreferrer"
-                                                style={{ 
-                                                    color: 'white', 
-                                                    textDecoration: 'underline',
-                                                    transition: 'opacity 0.3s'
-                                                }}
-                                                onMouseEnter={(e) => e.target.style.opacity = '0.8'}
-                                                onMouseLeave={(e) => e.target.style.opacity = '1'}
-                                            >
-                                                {link.title}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                <h2 className="section-heading">Prompt management</h2>
+                <div className="genre-chips admin-filters" role="group" aria-label="Filter prompts by status">
+                    <button onClick={() => setFilter('pending')} className={`genre-chip ${filter === 'pending' ? 'active' : ''}`} aria-pressed={filter === 'pending'} style={{ '--chip-color': 'var(--signal)' }}>Pending ({prompts.length})</button>
+                    <button onClick={() => setFilter('approved')} className={`genre-chip ${filter === 'approved' ? 'active' : ''}`} aria-pressed={filter === 'approved'} style={{ '--chip-color': 'var(--signal)' }}>Approved</button>
+                    <button onClick={() => setFilter('rejected')} className={`genre-chip ${filter === 'rejected' ? 'active' : ''}`} aria-pressed={filter === 'rejected'} style={{ '--chip-color': 'var(--signal)' }}>Rejected</button>
+                    <button onClick={() => setFilter('all')} className={`genre-chip ${filter === 'all' ? 'active' : ''}`} aria-pressed={filter === 'all'} style={{ '--chip-color': 'var(--signal)' }}>All ({allPrompts.length})</button>
+                </div>
 
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '1.5rem', flexWrap: 'wrap' }}>
-                            {selectedPrompt.status === 'pending' && (
-                                <>
-                                    <button onClick={() => approvePrompt(selectedPrompt._id)} className="btn btn-spin">Approve</button>
-                                    <button onClick={() => rejectPrompt(selectedPrompt._id)} className="btn btn-ai">Reject</button>
-                                </>
+                <div className="prompts-list">
+                    {getFilteredPrompts().length === 0 ? (
+                        <p className="meta">No prompts in this category</p>
+                    ) : (
+                        getFilteredPrompts().map(prompt => (
+                            <article key={prompt._id} className="prompt-item">
+                                <div className="prompt-item-head">
+                                    <h3>{prompt.label}</h3>
+                                    {statusTag(prompt.status)}
+                                </div>
+                                <p>{prompt.description}</p>
+                                <p className="meta">Tips: {prompt.tips?.length || 0} | Drills: {prompt.drills?.length || 0} | Links: {prompt.links?.length || 0}</p>
+                                <div className="form-actions">
+                                    <button onClick={() => viewDetails(prompt)} className="btn btn-secondary btn-sm">View details</button>
+                                    {prompt.status === 'pending' && (
+                                        <>
+                                            <button onClick={() => approvePrompt(prompt._id)} className="btn btn-primary btn-sm">Approve</button>
+                                            <button onClick={() => rejectPrompt(prompt._id)} className="btn btn-ai btn-sm">Reject</button>
+                                        </>
+                                    )}
+                                    {showDeleteConfirm === prompt._id ? (
+                                        <>
+                                            <button onClick={() => deletePrompt(prompt._id)} className="btn btn-ai btn-sm">Confirm delete</button>
+                                            <button onClick={() => setShowDeleteConfirm(null)} className="btn btn-secondary btn-sm">Cancel</button>
+                                        </>
+                                    ) : (
+                                        <button onClick={() => setShowDeleteConfirm(prompt._id)} className="btn btn-clear btn-sm" aria-label={`Delete ${prompt.label}`}>
+                                            <Trash2 size={16} aria-hidden="true" />
+                                        </button>
+                                    )}
+                                </div>
+                            </article>
+                        ))
+                    )}
+                </div>
+
+                {/* Prompt Details Modal */}
+                {showDetails && selectedPrompt && (
+                    <div className="modal-backdrop">
+                        <div className="modal panel" role="dialog" aria-modal="true" aria-labelledby="prompt-detail-title">
+                            <h2 id="prompt-detail-title" className="display page-title">{selectedPrompt.label}</h2>
+                            <p>{statusTag(selectedPrompt.status)}</p>
+                            <p className="modal-desc"><strong>Description:</strong> {selectedPrompt.description}</p>
+
+                            {selectedPrompt.tips?.length > 0 && (
+                                <section className="modal-section">
+                                    <h3><Lightbulb size={20} aria-hidden="true" /> Tips</h3>
+                                    <ul>{selectedPrompt.tips.map((tip, i) => <li key={i}>{tip}</li>)}</ul>
+                                </section>
                             )}
-                            <button onClick={() => setShowDetails(false)} className="btn btn-toggle">Close</button>
+
+                            {selectedPrompt.drills?.length > 0 && (
+                                <section className="modal-section">
+                                    <h3><Dumbbell size={20} aria-hidden="true" /> Drills</h3>
+                                    <ul>{selectedPrompt.drills.map((drill, i) => <li key={i}><strong>{drill.icon}:</strong> {drill.text}</li>)}</ul>
+                                </section>
+                            )}
+
+                            {selectedPrompt.links?.length > 0 && (
+                                <section className="modal-section">
+                                    <h3><LinkIcon size={20} aria-hidden="true" /> Resource links</h3>
+                                    <ul>{selectedPrompt.links.map((link, i) => (
+                                        <li key={i}><a href={isWebUrl(link.url) ? link.url : undefined} target="_blank" rel="noopener noreferrer">{link.title}</a></li>
+                                    ))}</ul>
+                                </section>
+                            )}
+
+                            <div className="form-actions">
+                                {selectedPrompt.status === 'pending' && (
+                                    <>
+                                        <button onClick={() => approvePrompt(selectedPrompt._id)} className="btn btn-primary">Approve</button>
+                                        <button onClick={() => rejectPrompt(selectedPrompt._id)} className="btn btn-ai">Reject</button>
+                                    </>
+                                )}
+                                <button onClick={() => setShowDetails(false)} className="btn btn-secondary">Close</button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )}
+            </main>
         </div>
     );
 }
@@ -839,28 +641,15 @@ function FavoriteButton({ prompt, isFavorited: initialFavorited, onToggle }) {
 
     return (
         <button
+            type="button"
             onClick={handleFavoriteToggle}
             disabled={loading}
-            style={{
-                background: 'none',
-                border: 'none',
-                cursor: loading ? 'wait' : 'pointer',
-                padding: '0.5rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                transition: 'transform 0.2s',
-            }}
-            onMouseEnter={(e) => !loading && (e.currentTarget.style.transform = 'scale(1.1)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+            className={`favorite-button ${isFavorited ? 'is-favorite' : ''}`}
+            aria-pressed={isFavorited}
+            aria-label={isFavorited ? `Remove ${prompt.label} from favorites` : `Add ${prompt.label} to favorites`}
             title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
         >
-            <Heart
-                size={24}
-                fill={isFavorited ? '#ff6b6b' : 'none'}
-                stroke={isFavorited ? '#ff6b6b' : 'currentColor'}
-                style={{ transition: 'all 0.3s' }}
-            />
+            <Heart size={24} aria-hidden="true" fill={isFavorited ? 'currentColor' : 'none'} />
         </button>
     );
 }
@@ -870,7 +659,6 @@ function FavoriteButton({ prompt, isFavorited: initialFavorited, onToggle }) {
 // ═══════════════════════════════════════════════════════════
 function FavoritesPage() {
     const { user } = useAuth();
-    const navigate = useNavigate();
     const [favorites, setFavorites] = useState([]);
     const [refresh, setRefresh] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -893,76 +681,50 @@ function FavoritesPage() {
     };
 
     return (
-        <div className="app-container">
-            <div className="app-header">
-                <h1 className="app-title">
-                    <Heart className="title-icon" size={48} fill="#ff6b6b" stroke="#ff6b6b" /> My Favorites
-                </h1>
-                <button onClick={() => navigate('/')} className="btn btn-nav">← Back to Home</button>
-            </div>
-
-            <div className="app-content" style={{ padding: '2rem' }}>
+        <div className="site-shell">
+            <SiteHeader />
+            <main className="site-main page" id="main-content" tabIndex={-1}>
+                <header className="page-head">
+                    <p className="kicker"><Heart size={16} aria-hidden="true" /> Saved prompts</p>
+                    <h1 className="display page-title">My favorites</h1>
+                    {!loading && !error && favorites.length > 0 && <p className="standfirst">You have {favorites.length} favorite prompt{favorites.length !== 1 ? 's' : ''}.</p>}
+                </header>
                 {loading ? (
-                    <div style={{ textAlign: 'center', padding: '3rem' }}>
-                        <p>Loading your favorites...</p>
-                    </div>
+                    <p className="meta" role="status">Loading your favorites...</p>
                 ) : error ? (
-                    <div style={{ textAlign: 'center', padding: '3rem' }}>
-                        <p style={{ color: '#721c24', backgroundColor: '#f8d7da', padding: '1rem', borderRadius: '8px' }}>
-                            {error}
-                        </p>
-                        <button onClick={() => setRefresh(value => value + 1)} className="btn btn-spin" style={{ marginTop: '1rem' }}>
-                            Retry
-                        </button>
+                    <div className="empty-state">
+                        <p className="notice notice-error" role="alert">{error}</p>
+                        <button onClick={() => setRefresh(value => value + 1)} className="btn btn-primary"><RotateCw size={18} aria-hidden="true" /> Retry</button>
                     </div>
                 ) : favorites.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '3rem' }}>
-                        <Heart size={64} stroke="#ccc" style={{ marginBottom: '1rem' }} />
+                    <div className="empty-state">
+                        <Heart size={40} aria-hidden="true" />
                         <h2>No favorites yet</h2>
-                        <p style={{ color: '#666', marginBottom: '1.5rem' }}>
-                            Start adding prompts to your favorites by clicking the heart icon on any prompt!
-                        </p>
-                        <button onClick={() => navigate('/')} className="btn btn-spin">
-                            Browse Prompts
-                        </button>
+                        <p>Add prompts to your favorites with the heart on any practice prompt.</p>
+                        <Link to="/practice" className="btn btn-primary">Browse prompts</Link>
                     </div>
                 ) : (
-                    <div>
-                        <p style={{ marginBottom: '1.5rem', color: '#ffffff' }}>
-                            You have {favorites.length} favorite prompt{favorites.length !== 1 ? 's' : ''}
-                        </p>
-                        <div style={{ display: 'grid', gap: '1.5rem' }}>
-                            {favorites.map(prompt => (
-                                <div key={prompt._id} className="prompt-card" style={{ position: 'relative' }}>
-                                    <div style={{ position: 'absolute', top: '1rem', right: '1rem' }}>
-                                        <FavoriteButton 
-                                            prompt={prompt} 
-                                            isFavorited={true}
-                                            onToggle={handleRemoveFavorite}
-                                        />
-                                    </div>
-                                    <div className="card-header">
-                                        <h2 className="prompt-title">{prompt.label}</h2>
-                                        <p className="prompt-subtitle">
-                                            <Music className="inline-icon" size={16} /> {prompt.description}
-                                        </p>
-                                    </div>
-                                    {prompt.tips && prompt.tips.length > 0 && (
-                                        <div style={{ marginTop: '1rem' }}>
-                                            <h3>💡 Tips:</h3>
-                                            <ul>
-                                                {prompt.tips.map((tip, i) => (
-                                                    <li key={i}>{tip}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
+                    <ol className="favorites-list">
+                        {favorites.map(prompt => (
+                            <li key={prompt._id} className="prompt-card favorite-card" style={{ '--style-color': styleColor(prompt.style) }}>
+                                <div className="prompt-card-head">
+                                    <span className="tag style-tag">{prompt.style || 'Foundation'}</span>
+                                    <FavoriteButton prompt={prompt} isFavorited={true} onToggle={handleRemoveFavorite} />
                                 </div>
-                            ))}
-                        </div>
-                    </div>
+                                <h2 className="display prompt-title">{prompt.label}</h2>
+                                <p className="prompt-subtitle">{prompt.description}</p>
+                                {prompt.tips && prompt.tips.length > 0 && (
+                                    <section className="content-box tips-box">
+                                        <h3><Lightbulb size={18} aria-hidden="true" /> Tips</h3>
+                                        <ul>{prompt.tips.map((tip, i) => <li key={i}>{tip}</li>)}</ul>
+                                    </section>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
                 )}
-            </div>
+            </main>
+            <SiteFooter />
         </div>
     );
 }
@@ -1052,11 +814,9 @@ function PromptCard() {
 
     if (loading) {
         return (
-            <div className="prompt-card">
-                <div className="card-header">
-                    <h2 className="prompt-title">Loading prompts...</h2>
-                    <p className="prompt-subtitle">Please wait while we fetch the dance prompts.</p>
-                </div>
+            <div className="prompt-card" role="status">
+                <h2 className="display prompt-title">Loading prompts...</h2>
+                <p className="prompt-subtitle">Please wait while we fetch the dance prompts.</p>
             </div>
         );
     }
@@ -1064,36 +824,28 @@ function PromptCard() {
     // Rendered above the card in every non-loading state, so the dancer can
     // always switch styles — including out of one that has nothing in it.
     const styleFilter = availableStyles.length > 0 && (
-        <div className="content-box music-selector style-filter">
-            <h4 className="music-selector-title">
-                <Sparkles size={20} /> Choose Your Style
-            </h4>
+        <div className="style-filter" role="group" aria-labelledby="style-filter-title">
+            <h2 id="style-filter-title" className="kicker">Choose your style</h2>
             <div className="genre-chips">
                 <button
+                    type="button"
                     className={`genre-chip ${selectedStyle === null ? "active" : ""}`}
                     onClick={() => chooseStyle(null)}
                     aria-pressed={selectedStyle === null}
-                    style={{
-                        backgroundColor: selectedStyle === null ? '#ffffff' : 'rgba(255,255,255,0.1)',
-                        borderColor: '#ffffff',
-                        color: selectedStyle === null ? '#222' : undefined
-                    }}
+                    style={{ '--chip-color': 'var(--signal)' }}
                 >
-                    All Styles
+                    All styles
                 </button>
                 {availableStyles.map(style => {
                     const active = selectedStyle === style.name;
                     return (
                         <button
+                            type="button"
                             key={style.name}
                             className={`genre-chip ${active ? "active" : ""}`}
                             onClick={() => chooseStyle(style.name)}
                             aria-pressed={active}
-                            style={{
-                                backgroundColor: active ? style.color : 'rgba(255,255,255,0.1)',
-                                borderColor: style.color,
-                                color: active ? '#222' : undefined
-                            }}
+                            style={{ '--chip-color': style.color }}
                         >
                             {style.name}
                         </button>
@@ -1106,13 +858,11 @@ function PromptCard() {
     if (error) {
         return (
             <div className="prompt-card">
-                <div className="card-header">
-                    <h2 className="prompt-title">⚠️ Error</h2>
-                    <p className="prompt-subtitle">{error}</p>
-                </div>
+                <h2 className="display prompt-title">Prompts didn’t load</h2>
+                <p className="notice notice-error" role="alert">{error}</p>
                 <div className="button-group">
-                    <button className="btn btn-spin" onClick={() => setRefresh(value => value + 1)}>
-                        <RotateCw size={18} /> Retry
+                    <button className="btn btn-primary" onClick={() => setRefresh(value => value + 1)}>
+                        <RotateCw size={18} aria-hidden="true" /> Retry
                     </button>
                 </div>
             </div>
@@ -1127,24 +877,22 @@ function PromptCard() {
             <>
                 {styleFilter}
                 <div className="prompt-card">
-                    <div className="card-header">
-                        <h2 className="prompt-title">
-                            {filteredEmpty ? `No ${selectedStyle} prompts yet` : 'No prompts available'}
-                        </h2>
-                        <p className="prompt-subtitle">
-                            {filteredEmpty
-                                ? 'Pick another style, or submit a prompt for this one.'
-                                : 'Run "npm run seed" to add initial prompts to the database.'}
-                        </p>
-                    </div>
+                    <h2 className="display prompt-title">
+                        {filteredEmpty ? `No ${selectedStyle} prompts yet` : 'No prompts available'}
+                    </h2>
+                    <p className="prompt-subtitle">
+                        {filteredEmpty
+                            ? 'Pick another style, or submit a prompt for this one.'
+                            : 'Run "npm run seed" to add initial prompts to the database.'}
+                    </p>
                     <div className="button-group">
                         {filteredEmpty ? (
-                            <button className="btn btn-spin" onClick={() => chooseStyle(null)}>
-                                <Sparkles size={18} /> Show All Styles
+                            <button className="btn btn-primary" onClick={() => chooseStyle(null)}>
+                                <Sparkles size={18} aria-hidden="true" /> Show all styles
                             </button>
                         ) : (
-                            <button className="btn btn-spin" onClick={() => setRefresh(value => value + 1)}>
-                                <RotateCw size={18} /> Refresh
+                            <button className="btn btn-primary" onClick={() => setRefresh(value => value + 1)}>
+                                <RotateCw size={18} aria-hidden="true" /> Refresh
                             </button>
                         )}
                     </div>
@@ -1153,179 +901,122 @@ function PromptCard() {
         );
     }
 
+    const videoLinks = current.links.filter(l => l.type === 'youtube' || !l.type);
+    const webLinks = current.links.filter(l => l.type === 'website' && isWebUrl(l.url));
+
     // ─────────────────────────────────────────────────────────
     // 🎨 RENDER: What shows on screen
     // ─────────────────────────────────────────────────────────
     return (
-        <>
-        {styleFilter}
-        <div className="prompt-card">
-            {/* ─────── HEADER ─────── */}
-            <div className="card-header" style={{ position: 'relative' }}>
-                <span
-                    style={{
-                        display: 'inline-block',
-                        padding: '0.25rem 0.75rem',
-                        marginBottom: '0.5rem',
-                        borderRadius: '999px',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.05em',
-                        textTransform: 'uppercase',
-                        backgroundColor: styleColor(current.style),
-                        color: '#222'
-                    }}
-                >
-                    {current.style || 'Foundation'}
-                </span>
-                <h2 className="prompt-title">{current.label}</h2>
-                <p className="prompt-subtitle">
-                    <Music className="inline-icon" size={16} /> {current.description}
-                </p>
-                {user && (
-                    <div style={{ position: 'absolute', top: '16px', right: '16px' }}>
-                        <FavoriteButton 
-                            prompt={current} 
-                            isFavorited={current.isFavorited || false}
-                            onToggle={(id, isFavorited) => setPrompts(items => items.map(
-                                prompt => prompt._id === id ? { ...prompt, isFavorited } : prompt
-                            ))}
-                        />
-                    </div>
-                )}
-            </div>
-
-            {/* ─────── BUTTONS ─────── */}
-            <div className="button-group">
-                <button className="btn btn-spin" onClick={spinPrompt}>
-                    <Sparkles size={18} /> Spin Prompt
-                </button>
-                <button
-                    className={`btn btn-toggle ${showTips ? "active" : ""}`}
-                    onClick={() => setShowTips((s) => !s)}
-                >
-                    <Lightbulb size={18} /> Tips
-                </button>
-                <button
-                    className={`btn btn-toggle ${showResources ? "active" : ""}`}
-                    onClick={() => setShowResources((s) => !s)}
-                >
-                    <Youtube size={18} /> Resources
-                </button>
-                <button
-                    className={`btn btn-toggle ${showDrills ? "active" : ""}`}
-                    onClick={() => setShowDrills((s) => !s)}
-                >
-                    <Dumbbell size={18} /> Practice Drills
-                </button>
-                {user && (
-                    <button
-                        className="btn btn-toggle"
-                        onClick={() => navigate('/journal', { state: { promptId: current._id } })}
-                    >
-                        <BookOpen size={18} /> Log This Session
-                    </button>
-                )}
-            </div>
-
-            {/* ─────── TIPS LIST ─────── */}
-            {showTips && (
-                <div className="content-box tips-box">
-                    <h4>
-                        <Lightbulb size={20} /> Practice Tips
-                    </h4>
-                    <ul>
-                        {current.tips.map((t, i) => (
-                            <li key={i}>{t}</li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-
-            {/* ─────── RESOURCES (YouTube & Links) ─────── */}
-            {showResources && (
-                <div className="content-box resources-box">
-                    {/* YouTube Videos Section */}
-                    {current.links.filter(l => l.type === 'youtube' || !l.type).length > 0 && (
-                        <>
-                            <h4>
-                                <Youtube size={20} /> Video Resources
-                            </h4>
-                            {current.links
-                                .filter(l => l.type === 'youtube' || !l.type)
-                                .map((link, i) => (
-                                    <div key={`video-${i}`} style={{ marginBottom: '1.5rem' }}>
-                                        <h5 style={{ marginBottom: '0.5rem', fontSize: '1rem' }}>{link.title}</h5>
-                                        <YouTubeEmbed url={link.url} title={link.title} />
-                                    </div>
+        <div className="practice-layout">
+            <div className="practice-main">
+                {styleFilter}
+                <article className="prompt-card" aria-labelledby="prompt-title" style={{ '--style-color': styleColor(current.style) }}>
+                    {/* ─────── HEADER ─────── */}
+                    <div className="prompt-card-head">
+                        <span className="tag style-tag">{current.style || 'Foundation'}</span>
+                        {user && (
+                            <FavoriteButton
+                                prompt={current}
+                                isFavorited={current.isFavorited || false}
+                                onToggle={(id, isFavorited) => setPrompts(items => items.map(
+                                    prompt => prompt._id === id ? { ...prompt, isFavorited } : prompt
                                 ))}
-                        </>
+                            />
+                        )}
+                    </div>
+                    <h2 id="prompt-title" className="display prompt-title" aria-live="polite">{current.label}</h2>
+                    <p className="prompt-subtitle">{current.description}</p>
+
+                    {/* ─────── BUTTONS ─────── */}
+                    <div className="button-group">
+                        <button type="button" className="btn btn-primary btn-lg spin-button" onClick={spinPrompt}>
+                            <Sparkles size={20} aria-hidden="true" /> Spin prompt
+                        </button>
+                        <div className="prompt-toggles">
+                            <button type="button" className={`btn btn-toggle ${showTips ? "active" : ""}`} aria-pressed={showTips} onClick={() => setShowTips((s) => !s)}>
+                                <Lightbulb size={18} aria-hidden="true" /> Tips
+                            </button>
+                            <button type="button" className={`btn btn-toggle ${showResources ? "active" : ""}`} aria-pressed={showResources} onClick={() => setShowResources((s) => !s)}>
+                                <Youtube size={18} aria-hidden="true" /> Resources
+                            </button>
+                            <button type="button" className={`btn btn-toggle ${showDrills ? "active" : ""}`} aria-pressed={showDrills} onClick={() => setShowDrills((s) => !s)}>
+                                <Dumbbell size={18} aria-hidden="true" /> Drills
+                            </button>
+                        </div>
+                        {user && (
+                            <button type="button" className="text-link log-link" onClick={() => navigate('/journal', { state: { promptId: current._id } })}>
+                                <BookOpen size={18} aria-hidden="true" /> Log this session
+                            </button>
+                        )}
+                    </div>
+
+                    {/* ─────── TIPS LIST ─────── */}
+                    {showTips && (
+                        <section className="content-box tips-box">
+                            <h3><Lightbulb size={20} aria-hidden="true" /> Practice tips</h3>
+                            <ul>{current.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
+                        </section>
                     )}
-                    
-                    {/* Website Links Section */}
-                    {current.links.filter(l => l.type === 'website' && isWebUrl(l.url)).length > 0 && (
-                        <>
-                            <h4 style={{ marginTop: current.links.filter(l => l.type === 'youtube' || !l.type).length > 0 ? '1.5rem' : '0' }}>
-                                <LinkIcon size={20} /> Website Resources
-                            </h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                                {current.links
-                                    .filter(l => l.type === 'website' && isWebUrl(l.url))
-                                    .map((link, i) => (
-                                        <a
-                                            key={`link-${i}`}
-                                            href={isWebUrl(link.url) ? link.url : undefined}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="video-link"
-                                            style={{ 
-                                                display: 'flex', 
-                                                alignItems: 'center', 
-                                                gap: '0.5rem',
-                                                padding: '0.75rem',
-                                                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                                                borderRadius: '8px',
-                                                textDecoration: 'none',
-                                                transition: 'background-color 0.2s'
-                                            }}
-                                        >
-                                            <LinkIcon size={16} />
-                                            <span>{link.title}</span>
-                                        </a>
+
+                    {/* ─────── RESOURCES (YouTube & Links) ─────── */}
+                    {showResources && (
+                        <section className="content-box resources-box">
+                            {videoLinks.length > 0 && (
+                                <>
+                                    <h3><Youtube size={20} aria-hidden="true" /> Video resources</h3>
+                                    {videoLinks.map((link, i) => (
+                                        <figure key={`video-${i}`} className="resource-video">
+                                            <figcaption>{link.title}</figcaption>
+                                            <YouTubeEmbed url={link.url} title={link.title} />
+                                        </figure>
                                     ))}
-                            </div>
-                        </>
+                                </>
+                            )}
+                            {webLinks.length > 0 && (
+                                <>
+                                    <h3><LinkIcon size={20} aria-hidden="true" /> Website resources</h3>
+                                    <ul className="resource-links">
+                                        {webLinks.map((link, i) => (
+                                            <li key={`link-${i}`}>
+                                                <a href={isWebUrl(link.url) ? link.url : undefined} target="_blank" rel="noreferrer" className="text-link">
+                                                    <LinkIcon size={16} aria-hidden="true" /> {link.title}
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            )}
+                            {videoLinks.length === 0 && webLinks.length === 0 && <p className="meta">No resources for this prompt yet.</p>}
+                        </section>
                     )}
-                </div>
-            )}
 
-            {/* ─────── DRILLS BOX ─────── */}
-            {showDrills && (
-                <div className="content-box drills-box">
-                    <h4>
-                        <Dumbbell size={20} /> Practice Drills
-                    </h4>
-                    <ul className="drills-list">
-                        {current.drills.map((drill, i) => {
-                            const IconComponent = iconMap[drill.icon];
-                            return (
-                                <li key={i} className="drill-item">
-                                    {IconComponent && <IconComponent size={18} className="drill-icon" />}
-                                    <span>{drill.text}</span>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            )}
+                    {/* ─────── DRILLS BOX ─────── */}
+                    {showDrills && (
+                        <section className="content-box drills-box">
+                            <h3><Dumbbell size={20} aria-hidden="true" /> Practice drills</h3>
+                            <ul className="drills-list">
+                                {current.drills.map((drill, i) => {
+                                    const IconComponent = iconMap[drill.icon];
+                                    return (
+                                        <li key={i} className="drill-item">
+                                            {IconComponent && <IconComponent size={18} className="drill-icon" aria-hidden="true" />}
+                                            <span>{drill.text}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    )}
+                </article>
+            </div>
 
-            {/* ─────── PRACTICE ENGINE ─────── */}
-            <PracticePanel />
-
-            {/* ─────── MUSIC ─────── */}
-            <MusicPanel style={selectedStyle} />
-
+            <aside className="practice-rail" aria-label="Count, tempo and music">
+                {/* ─────── PRACTICE ENGINE ─────── */}
+                <PracticePanel />
+                {/* ─────── MUSIC ─────── */}
+                <MusicPanel style={selectedStyle} />
+            </aside>
         </div>
-        </>
     );
 }

@@ -13,7 +13,8 @@ A React-based web application that helps dancers practice freestyle by providing
 - **Vite 7.3.8** - Build tool and dev server
 - **React Router DOM** - Client-side routing
 - **Lucide React** - Icon library
-- **CSS3** - Styling with gradients and animations
+- **CSS3** - One shared design system (tokens, components) in `src/index.css`
+- **Fontsource** - Self-hosted Archivo (display/UI) and Source Serif 4 (reading)
 - **SoundCloud Embeds** - Music integration
 
 ### Backend
@@ -75,13 +76,13 @@ npm run seed -- --yes
 
 ```
 freestyle-prompt/
-├── public/
-│   └── graffiti-background.png  # Background image
+├── public/                       # Favicon and redirects
 ├── src/
 │   ├── App.jsx                   # Main React component with routing
-│   ├── App.css                   # Component styles
+│   ├── App.css                   # Shell, practice and account styles
+│   ├── library.css               # Homepage, library, lesson and history layouts
 │   ├── main.jsx                  # React entry point
-│   └── index.css                 # Global styles
+│   └── index.css                 # Design tokens and shared components
 ├── server.js                     # Express backend server
 ├── seed.js                       # Database seeding script
 ├── index.html                    # HTML template

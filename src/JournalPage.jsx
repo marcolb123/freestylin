@@ -1,16 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
     BookOpen, Flame, Clock, CalendarDays, Trash2, Save, Pencil, X, Music, Target
 } from "lucide-react";
 import { apiFetch, fetchPages, toLocalISODate, formatISODate } from "./api";
+import { styleColor } from "../styles.js";
+import SiteHeader from "./components/SiteHeader";
+import SiteFooter from "./components/SiteFooter";
 
 const EMPTY_FORM = { date: toLocalISODate(), prompts: [], notes: "", durationMinutes: "", energy: null };
 
 const ENERGY_LABELS = ["Drained", "Low", "Steady", "Good", "On fire"];
 
 export default function JournalPage() {
-    const navigate = useNavigate();
     const location = useLocation();
 
     const [entries, setEntries] = useState([]);
@@ -121,244 +123,158 @@ export default function JournalPage() {
     const editingExisting = entries.some(e => e.date === form.date);
 
     return (
-        <div className="app-container">
-            <div className="app-header">
-                <h1 className="app-title">
-                    <BookOpen className="title-icon" size={48} /> Training Journal
-                </h1>
-                <p className="app-subtitle">Log what you trained, and keep the streak alive</p>
-                <button onClick={() => navigate("/")} className="btn btn-nav">← Back to Home</button>
-            </div>
+        <div className="site-shell">
+            <SiteHeader />
+            <main className="site-main page" id="main-content" tabIndex={-1}>
+                <header className="page-head">
+                    <p className="kicker"><BookOpen size={16} aria-hidden="true" /> Your practice</p>
+                    <h1 className="display page-title">Training journal</h1>
+                    <p className="standfirst">Log what you trained, and keep the streak alive.</p>
+                </header>
 
-            <div className="app-content" style={{ padding: "2rem" }}>
                 {/* ─────── STATS ─────── */}
                 {stats && (
-                    <div className="stats-grid" style={{ marginBottom: "2rem" }}>
+                    <dl className="stats-grid">
                         <div className="stat-card">
-                            <Flame size={28} style={{ color: stats.currentStreak > 0 ? "#ff6b6b" : "#888" }} />
-                            <h3>{stats.currentStreak}</h3>
-                            <p>day streak</p>
+                            <dt><Flame size={20} aria-hidden="true" /> Day streak</dt>
+                            <dd>{stats.currentStreak}</dd>
                         </div>
                         <div className="stat-card">
-                            <CalendarDays size={28} style={{ color: "#4ECDC4" }} />
-                            <h3>{stats.totalSessions}</h3>
-                            <p>session{stats.totalSessions !== 1 ? "s" : ""} logged</p>
+                            <dt><CalendarDays size={20} aria-hidden="true" /> Session{stats.totalSessions !== 1 ? "s" : ""} logged</dt>
+                            <dd>{stats.totalSessions}</dd>
                         </div>
                         <div className="stat-card">
-                            <Clock size={28} style={{ color: "#FFE66D" }} />
-                            <h3>{Math.floor(stats.totalMinutes / 60)}h {stats.totalMinutes % 60}m</h3>
-                            <p>total training</p>
+                            <dt><Clock size={20} aria-hidden="true" /> Total training</dt>
+                            <dd>{Math.floor(stats.totalMinutes / 60)}h {stats.totalMinutes % 60}m</dd>
                         </div>
                         <div className="stat-card">
-                            <Target size={28} style={{ color: "#95E1D3" }} />
-                            <h3 style={{ fontSize: "1.2rem" }}>{stats.mostTrained?.label || "—"}</h3>
-                            <p>{stats.mostTrained ? `trained ${stats.mostTrained.count}×` : "most trained"}</p>
+                            <dt><Target size={20} aria-hidden="true" /> {stats.mostTrained ? `Most trained · ${stats.mostTrained.count}×` : "Most trained"}</dt>
+                            <dd className="stat-text">{stats.mostTrained?.label || "—"}</dd>
                         </div>
-                    </div>
+                    </dl>
                 )}
 
-                {/* ─────── LOG FORM ─────── */}
-                <form onSubmit={handleSubmit} className="prompt-card" style={{ marginBottom: "2rem" }}>
-                    <div className="card-header">
-                        <h2 className="prompt-title" style={{ fontSize: "1.5rem" }}>
-                            {editingExisting ? "Update this day's session" : "Log a session"}
-                        </h2>
+                <div className="journal-layout">
+                    {/* ─────── LOG FORM ─────── */}
+                    <form onSubmit={handleSubmit} className="panel form-panel">
+                        <h2 className="section-heading">{editingExisting ? "Update this day's session" : "Log a session"}</h2>
                         {editingExisting && (
-                            <p className="prompt-subtitle">
-                                You already logged {formatISODate(form.date)} — saving will update it.
-                            </p>
+                            <p className="notice">You already logged {formatISODate(form.date)} — saving will update it.</p>
                         )}
-                    </div>
-
-                    <div style={{ display: "grid", gap: "1.25rem", marginTop: "1rem" }}>
-                        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-                            <label style={{ flex: "1 1 200px" }}>
-                                <span style={{ display: "block", marginBottom: "0.4rem" }}>Date</span>
-                                <input
-                                    type="date"
-                                    value={form.date}
-                                    max={toLocalISODate()}
-                                    onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))}
-                                    required
-                                    style={inputStyle}
-                                />
+                        <div className="form-row">
+                            <label className="field">
+                                Date
+                                <input type="date" value={form.date} max={toLocalISODate()} onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))} required />
                             </label>
-                            <label style={{ flex: "1 1 200px" }}>
-                                <span style={{ display: "block", marginBottom: "0.4rem" }}>Minutes trained</span>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="1440"
-                                    placeholder="e.g. 45"
-                                    value={form.durationMinutes}
-                                    onChange={(e) => setForm(f => ({ ...f, durationMinutes: e.target.value }))}
-                                    style={inputStyle}
-                                />
+                            <label className="field">
+                                Minutes trained
+                                <input type="number" min="0" max="1440" placeholder="e.g. 45" value={form.durationMinutes} onChange={(e) => setForm(f => ({ ...f, durationMinutes: e.target.value }))} />
                             </label>
                         </div>
 
-                        <div>
-                            <span style={{ display: "block", marginBottom: "0.5rem" }}>What did you train?</span>
+                        <fieldset className="field-group">
+                            <legend>What did you train?</legend>
                             <div className="genre-chips">
                                 {prompts.map(p => {
                                     const selected = form.prompts.includes(p._id);
                                     return (
-                                        <button
-                                            type="button"
-                                            key={p._id}
-                                            className={`genre-chip ${selected ? "active" : ""}`}
-                                            onClick={() => togglePrompt(p._id)}
-                                            aria-pressed={selected}
-                                            style={{
-                                                backgroundColor: selected ? "#4ECDC4" : "rgba(255,255,255,0.1)",
-                                                borderColor: "#4ECDC4"
-                                            }}
-                                        >
-                                            <Music size={14} /> {p.label}
+                                        <button type="button" key={p._id} className={`genre-chip ${selected ? "active" : ""}`} onClick={() => togglePrompt(p._id)} aria-pressed={selected} style={{ "--chip-color": styleColor(p.style) }}>
+                                            <Music size={14} aria-hidden="true" /> {p.label}
                                         </button>
                                     );
                                 })}
                             </div>
-                        </div>
+                        </fieldset>
 
-                        <div>
-                            <span style={{ display: "block", marginBottom: "0.5rem" }}>How did it feel?</span>
+                        <fieldset className="field-group">
+                            <legend>How did it feel?</legend>
                             <div className="genre-chips">
                                 {ENERGY_LABELS.map((label, i) => {
                                     const value = i + 1;
                                     const selected = form.energy === value;
                                     return (
-                                        <button
-                                            type="button"
-                                            key={label}
-                                            className={`genre-chip ${selected ? "active" : ""}`}
-                                            aria-pressed={selected}
-                                            onClick={() => setForm(f => ({ ...f, energy: selected ? null : value }))}
-                                            style={{
-                                                backgroundColor: selected ? "#FFE66D" : "rgba(255,255,255,0.1)",
-                                                borderColor: "#FFE66D",
-                                                color: selected ? "#222" : undefined
-                                            }}
-                                        >
+                                        <button type="button" key={label} className={`genre-chip ${selected ? "active" : ""}`} aria-pressed={selected} onClick={() => setForm(f => ({ ...f, energy: selected ? null : value }))} style={{ "--chip-color": "var(--signal)" }}>
                                             {label}
                                         </button>
                                     );
                                 })}
                             </div>
-                        </div>
+                        </fieldset>
 
-                        <label>
-                            <span style={{ display: "block", marginBottom: "0.4rem" }}>Notes</span>
-                            <textarea
-                                rows={4}
-                                maxLength={5000}
-                                placeholder="What clicked? What felt awkward? What do you want to come back to?"
-                                value={form.notes}
-                                onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}
-                                style={{ ...inputStyle, resize: "vertical", fontFamily: "inherit" }}
-                            />
+                        <label className="field">
+                            Notes
+                            <textarea rows={4} maxLength={5000} placeholder="What clicked? What felt awkward? What do you want to come back to?" value={form.notes} onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))} />
                         </label>
 
-                        {error && <p style={errorStyle}>{error}</p>}
-                        {message && <p style={successStyle}>{message}</p>}
+                        {error && <p className="notice notice-error" role="alert">{error}</p>}
+                        {message && <p className="notice notice-success" role="status">{message}</p>}
 
-                        <div className="button-group">
-                            <button type="submit" className="btn btn-spin" disabled={saving}>
-                                <Save size={18} /> {saving ? "Saving…" : editingExisting ? "Update entry" : "Log session"}
+                        <div className="form-actions">
+                            <button type="submit" className="btn btn-primary" disabled={saving}>
+                                <Save size={18} aria-hidden="true" /> {saving ? "Saving…" : editingExisting ? "Update entry" : "Log session"}
                             </button>
-                            <button
-                                type="button"
-                                className="btn btn-clear"
-                                onClick={() => { setForm({ ...EMPTY_FORM, date: toLocalISODate() }); setError(null); setMessage(null); }}
-                            >
-                                <X size={18} /> Clear
+                            <button type="button" className="btn btn-secondary" onClick={() => { setForm({ ...EMPTY_FORM, date: toLocalISODate() }); setError(null); setMessage(null); }}>
+                                <X size={18} aria-hidden="true" /> Clear
                             </button>
                         </div>
-                    </div>
-                </form>
+                    </form>
 
-                {/* ─────── PAST ENTRIES ─────── */}
-                <h2 style={{ color: "#fff", marginBottom: "1rem" }}>Past sessions</h2>
-
-                {loading ? (
-                    <p style={{ color: "#fff" }}>Loading your journal…</p>
-                ) : entries.length === 0 ? (
-                    <div className="prompt-card" style={{ textAlign: "center", padding: "3rem" }}>
-                        <BookOpen size={64} stroke="#ccc" style={{ marginBottom: "1rem" }} />
-                        <h3>No sessions logged yet</h3>
-                        <p style={{ color: "#aaa" }}>
-                            Log your first session above and your streak starts today.
-                        </p>
-                    </div>
-                ) : (
-                    <div style={{ display: "grid", gap: "1rem" }}>
-                        {entries.map(entry => (
-                            <div key={entry._id} className="prompt-card">
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-                                    <div>
-                                        <h3 style={{ margin: 0 }}>{formatISODate(entry.date)}</h3>
-                                        <p style={{ margin: "0.25rem 0 0", color: "#aaa", fontSize: "0.9rem" }}>
-                                            {entry.durationMinutes > 0 && <>{entry.durationMinutes} min</>}
-                                            {entry.durationMinutes > 0 && entry.energy ? " · " : ""}
-                                            {entry.energy ? ENERGY_LABELS[entry.energy - 1] : ""}
-                                        </p>
-                                    </div>
-                                    <div style={{ display: "flex", gap: "0.5rem" }}>
-                                        <button onClick={() => startEdit(entry)} className="btn btn-nav" aria-label="Edit entry">
-                                            <Pencil size={16} /> Edit
-                                        </button>
-                                        <button onClick={() => setConfirmDelete(entry._id)} className="btn btn-clear" aria-label="Delete entry">
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {entry.prompts.length > 0 && (
-                                    <div className="genre-chips" style={{ marginTop: "0.75rem" }}>
-                                        {entry.prompts.map(p => (
-                                            <span key={p._id} className="genre-chip" style={{ borderColor: "#4ECDC4", cursor: "default" }}>
-                                                {p.label}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {entry.notes && (
-                                    <p style={{ marginTop: "0.75rem", whiteSpace: "pre-wrap" }}>{entry.notes}</p>
-                                )}
-
-                                {confirmDelete === entry._id && (
-                                    <div style={{ marginTop: "1rem", padding: "1rem", background: "rgba(255,107,107,0.15)", borderRadius: "8px" }}>
-                                        <p style={{ margin: "0 0 0.75rem" }}>Delete this entry? This can't be undone.</p>
-                                        <div className="button-group">
-                                            <button onClick={() => handleDelete(entry._id)} className="btn btn-clear">Yes, delete</button>
-                                            <button onClick={() => setConfirmDelete(null)} className="btn btn-nav">Cancel</button>
-                                        </div>
-                                    </div>
-                                )}
+                    {/* ─────── PAST ENTRIES ─────── */}
+                    <section className="journal-entries" aria-labelledby="past-title">
+                        <h2 id="past-title" className="section-heading">Past sessions</h2>
+                        {loading ? (
+                            <p className="meta" role="status">Loading your journal…</p>
+                        ) : entries.length === 0 ? (
+                            <div className="empty-state">
+                                <BookOpen size={40} aria-hidden="true" />
+                                <h3>No sessions logged yet</h3>
+                                <p>Log your first session and your streak starts today.</p>
                             </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+                        ) : (
+                            <ol className="entry-log">
+                                {entries.map(entry => (
+                                    <li key={entry._id} className="log-entry">
+                                        <div className="log-entry-head">
+                                            <div>
+                                                <h3>{formatISODate(entry.date)}</h3>
+                                                <p className="meta">
+                                                    {entry.durationMinutes > 0 && <>{entry.durationMinutes} min</>}
+                                                    {entry.durationMinutes > 0 && entry.energy ? " · " : ""}
+                                                    {entry.energy ? ENERGY_LABELS[entry.energy - 1] : ""}
+                                                </p>
+                                            </div>
+                                            <div className="log-entry-actions">
+                                                <button onClick={() => startEdit(entry)} className="btn btn-secondary btn-sm" aria-label={`Edit entry for ${formatISODate(entry.date)}`}>
+                                                    <Pencil size={16} aria-hidden="true" /> Edit
+                                                </button>
+                                                <button onClick={() => setConfirmDelete(entry._id)} className="btn btn-clear btn-sm" aria-label={`Delete entry for ${formatISODate(entry.date)}`}>
+                                                    <Trash2 size={16} aria-hidden="true" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {entry.prompts.length > 0 && (
+                                            <ul className="genre-chips log-entry-prompts">
+                                                {entry.prompts.map(p => <li key={p._id} className="genre-chip static" style={{ "--chip-color": styleColor(p.style) }}>{p.label}</li>)}
+                                            </ul>
+                                        )}
+                                        {entry.notes && <p className="log-entry-notes">{entry.notes}</p>}
+                                        {confirmDelete === entry._id && (
+                                            <div className="notice notice-error confirm-box">
+                                                <p>Delete this entry? This can't be undone.</p>
+                                                <div className="form-actions">
+                                                    <button onClick={() => handleDelete(entry._id)} className="btn btn-ai">Yes, delete</button>
+                                                    <button onClick={() => setConfirmDelete(null)} className="btn btn-secondary">Cancel</button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                    </section>
+                </div>
+            </main>
+            <SiteFooter />
         </div>
     );
 }
-
-const inputStyle = {
-    width: "100%",
-    padding: "0.65rem",
-    borderRadius: "8px",
-    border: "1px solid rgba(255,255,255,0.25)",
-    background: "rgba(255,255,255,0.08)",
-    color: "#fff",
-    fontSize: "1rem"
-};
-
-const errorStyle = {
-    color: "#721c24", background: "#f8d7da", padding: "0.75rem", borderRadius: "8px", margin: 0
-};
-
-const successStyle = {
-    color: "#155724", background: "#d4edda", padding: "0.75rem", borderRadius: "8px", margin: 0
-};

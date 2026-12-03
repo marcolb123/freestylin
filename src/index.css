@@ -1,79 +1,193 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ═══════════════════════════════════════════════════════════
+   Freestylin design system
+   One type system, one palette, one set of components.
+   - Display: Archivo at condensed widths (jam-flyer lettering)
+   - UI/labels: Archivo at normal width
+   - Reading: Source Serif 4 (lesson and history prose)
+   - Palette: newsprint paper, one black ink, flat style colours
+     (the style colours come from styles.js, the same source the
+     practice chips use, and are always paired with ink text).
+   ═══════════════════════════════════════════════════════════ */
 
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --paper: #f3ecdd;
+  --paper-deep: #e8dfca;
+  --paper-light: #fbf7ee;
+  --ink: #15120e;
+  --ink-soft: #4a4238;          /* 8.4:1 on --paper */
+  --ink-faint: #6b6255;         /* 5.1:1 on --paper, labels only */
+  --rule: #15120e;
+  --rule-soft: rgba(21, 18, 14, 0.22);
+  --signal: #ffd23f;            /* highlighter yellow: active marks, never text */
+  --danger: #b3261e;            /* 5.6:1 on --paper */
+  --focus: #1f4fd8;
+
+  /* Flat style colours, mirrored from styles.js for CSS-only contexts. */
+  --waacking: #c77dff;
+  --hiphop: #ffe66d;
+  --house: #95e1d3;
+  --krump: #ff6b6b;
+
+  --font-display: 'Archivo Variable', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: 'Archivo Variable', system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-read: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+  --step-4: clamp(2.2rem, 1.4rem + 3.4vw, 3.75rem);
+  --step-5: clamp(2.9rem, 1.6rem + 6vw, 7rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --measure: 68ch;
+  --border: 2px solid var(--rule);
+  --tap: 44px;
+
+  color-scheme: light;
+  font-family: var(--font-ui);
+  font-size: 100%;
   line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-padding-top: var(--space-6); -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; background: var(--paper); color: var(--ink); }
+#root { min-height: 100dvh; }
+img, svg, video, iframe { max-width: 100%; }
+svg { flex-shrink: 0; }
+
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 800; font-stretch: 75%; line-height: 1.05; letter-spacing: -0.005em; }
+p, li { overflow-wrap: break-word; }
+
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 3px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.on-ink :focus-visible, .on-ink:focus-visible { outline-color: var(--signal); }
+
+.skip-link {
+  position: fixed; top: var(--space-3); left: var(--space-3); z-index: 100;
+  transform: translateY(-200%);
+  background: var(--signal); color: var(--ink); border: var(--border);
+  padding: var(--space-3) var(--space-4); font-weight: 700; text-decoration: none;
 }
-a:hover {
-  color: #535bf2;
+.skip-link:focus { transform: none; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+/* ─────── Type roles ─────── */
+.kicker {
+  font-family: var(--font-ui); font-stretch: 100%;
+  font-size: var(--step--1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft);
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
 }
+.display { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.88; letter-spacing: 0; }
+.reading { font-family: var(--font-read); font-size: var(--step-1); line-height: 1.65; }
+.meta { font-size: var(--step--1); color: var(--ink-soft); line-height: 1.5; }
 
-h1 {
-  /* Was a flat 3.2em, which no width query overrode and which overflowed on
-     narrow phones. Scales with the viewport instead. */
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  line-height: 1.1;
+.text-link {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: var(--tap); font-weight: 700; color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em;
 }
+.text-link:hover { text-decoration-color: var(--ink); background: linear-gradient(transparent 62%, var(--signal) 62%); }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
+/* ─────── Buttons ───────
+   Rectangular print blocks. Legacy names (btn-spin, btn-toggle, btn-nav, btn-ai,
+   btn-clear) map onto three roles so every screen shares one component set. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap); padding: 0.6rem 1.1rem;
+  font-family: var(--font-ui); font-stretch: 87.5%; font-size: var(--step-0); font-weight: 800;
+  letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; text-align: center; text-decoration: none;
+  border: var(--border); border-radius: 0; background: transparent; color: var(--ink);
+  transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
 }
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
+.btn:hover { box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.btn:active { box-shadow: none; transform: none; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
 
-#root {
-  width: 100%;
-  min-height: 100dvh;
-}
+.btn-primary, .btn-spin { background: var(--ink); color: var(--paper-light); }
+.btn-primary:hover, .btn-spin:hover { box-shadow: 4px 4px 0 var(--signal), 4px 4px 0 2px var(--ink); }
+.btn-secondary, .btn-toggle, .btn-nav { background: var(--paper-light); }
+.btn-toggle.active, .btn-toggle[aria-pressed="true"] { background: var(--signal); }
+.btn-ai { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-clear { color: var(--danger); border-color: currentColor; background: var(--paper-light); }
+.btn-lg { min-height: 56px; padding: 0.9rem 1.4rem; font-size: var(--step-1); }
+.btn-sm { min-height: 36px; padding: 0.35rem 0.7rem; font-size: var(--step--1); }
+.btn-block { width: 100%; }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+/* ─────── Chips (filters, choices) ─────── */
+.genre-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.genre-chip {
+  --chip-color: var(--paper-light);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap); padding: 0.45rem 0.85rem;
+  font-family: var(--font-ui); font-size: var(--step--1); font-weight: 700; letter-spacing: 0.02em;
+  border: var(--border); border-radius: 0; background: var(--paper-light); color: var(--ink);
+  text-decoration: none; cursor: pointer;
+  box-shadow: inset 6px 0 0 var(--chip-color);
+}
+.genre-chip:hover { background: var(--paper-deep); }
+.genre-chip.active, .genre-chip[aria-pressed="true"], .genre-chip[aria-current="page"] {
+  background: var(--chip-color); box-shadow: none;
+}
+.genre-chip.static { cursor: default; min-height: 32px; font-weight: 600; }
+
+/* ─────── Tags (status labels, never interactive) ─────── */
+.tag {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.15rem 0.5rem; border: 1.5px solid var(--ink);
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; text-transform: uppercase;
+  background: var(--paper-light);
+}
+.tag-solid { background: var(--ink); color: var(--paper-light); }
+.tag-pending { background: repeating-linear-gradient(-45deg, var(--paper-light) 0 6px, var(--paper-deep) 6px 12px); }
+
+/* ─────── Fields ─────── */
+.field { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--step--1); font-weight: 700; }
+.input, .field input, .field select, .field textarea {
+  width: 100%; min-width: 0; min-height: var(--tap);
+  padding: 0.55rem 0.75rem; font-size: var(--step-0); font-weight: 400;
+  border: var(--border); border-radius: 0; background: var(--paper-light); color: var(--ink);
+}
+.input::placeholder, .field input::placeholder, .field textarea::placeholder { color: var(--ink-faint); }
+
+/* ─────── Panels ─────── */
+.panel { background: var(--paper-light); border: var(--border); padding: var(--space-5); }
+.notice { border-left: 6px solid var(--ink); background: var(--paper-deep); padding: var(--space-4); line-height: 1.6; }
+.notice-error { border-left-color: var(--danger); }
+.notice-success { border-left-color: #1d7a4c; }
+
+/* Print texture, used sparingly: halftone dots and a slight misregistration. */
+.halftone { background-image: radial-gradient(circle at center, var(--ink) 0.9px, transparent 1.25px); background-size: 6px 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .btn:hover { transform: none; }
 }

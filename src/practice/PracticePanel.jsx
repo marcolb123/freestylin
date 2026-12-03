@@ -33,7 +33,7 @@ export default function PracticePanel() {
             <div className="practice-controls">
                 <button
                     type="button"
-                    className={`btn ${isRunning ? 'btn-clear' : 'btn-spin'}`}
+                    className={`btn ${isRunning ? 'btn-toggle active' : 'btn-primary'}`}
                     onClick={toggle}
                     aria-pressed={isRunning}
                 >
@@ -73,7 +73,7 @@ export default function PracticePanel() {
                 />
             </label>
 
-            <div className="genre-chips subdivision-chips">
+            <div className="genre-chips subdivision-chips" role="group" aria-label="Count subdivision">
                 {SUBDIVISIONS.map((s) => {
                     const active = subdivision === s;
                     return (
@@ -83,11 +83,6 @@ export default function PracticePanel() {
                             className={`genre-chip ${active ? 'active' : ''}`}
                             aria-pressed={active}
                             onClick={() => setSubdivision(s)}
-                            style={{
-                                backgroundColor: active ? '#4ECDC4' : 'rgba(255,255,255,0.1)',
-                                borderColor: '#4ECDC4',
-                                color: active ? '#222' : undefined
-                            }}
                         >
                             {SUBDIVISION_LABELS[s]}
                         </button>
