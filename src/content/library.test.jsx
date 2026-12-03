@@ -11,12 +11,14 @@ function pageAt(path) {
 }
 
 describe('curated library content contract', () => {
-    it('keeps each style distinct and every movement backed by resolvable sources', () => {
+    it('keeps each style distinct, every move explained in steps, and every movement backed by resolvable sources', () => {
         expect(new Set(libraryStyles.map(style => style.id)).size).toBe(4);
         for (const style of libraryStyles) {
             expect(new Set(style.moves.map(move => move.id)).size).toBe(style.moves.length);
             for (const move of style.moves) {
                 expect(move.style).toBe(style.name);
+                expect(move.steps.length, `${style.name}/${move.name} steps`).toBeGreaterThanOrEqual(3);
+                if (move.video.status === 'verified') expect(new URL(move.video.url).hostname).toBe('www.youtube.com');
                 expect(['move', 'technique', 'concept']).toContain(move.type);
                 expect(move.mechanics.length).toBeGreaterThanOrEqual(4);
                 expect(move.cues.length).toBeGreaterThanOrEqual(2);
@@ -74,62 +76,41 @@ describe('welcome and style → movement → detail routes', () => {
     });
 
     for (const style of libraryStyles) {
-        it(`renders ${style.name} browsing, details and cited history`, () => {
+        it(`renders ${style.name} browsing, simple move pages and history`, () => {
             const list = pageAt(`/library/${style.id}`);
-            expect(list).toContain(`Explore ${style.name}`);
             expect(list).toContain(`href="/history/${style.id}"`);
+            expect(list).not.toContain('type="search"');
             for (const move of style.moves) {
                 expect(list).toContain(`/library/${style.id}/${move.id}`);
                 const detail = pageAt(`/library/${style.id}/${move.id}`);
                 expect(detail).toContain('id="move-title"');
-                expect(detail).toContain('How the movement works');
-                expect(detail).toContain('Common mistakes');
-                expect(detail).toContain('Sources &amp; teaching credits');
-                expect(detail).toContain('What was actually checked');
-                if (move.video.status === 'pending') {
-                    expect(detail).toContain('Video pending');
-                    expect(detail).not.toContain('src="https://www.youtube.com/embed/');
-                }
-                for (const id of move.sourceIds) expect(detail).toContain(`id="source-${style.id}-${move.id}-${id}"`);
+                expect(detail.match(/<h1[ >]/g)).toHaveLength(1);
+                for (const step of move.steps) expect(detail).toContain(step);
+                // A move page is its name, its steps and its video: nothing else.
+                for (const removed of ['Sources &amp; teaching credits', 'What was actually checked', 'Common mistakes', 'Keep in mind', 'Music &amp; groove', 'move-pagination', 'Video pending']) expect(detail).not.toContain(removed);
+                if (move.video.status === 'verified') expect(detail).toContain('src="https://www.youtube.com/embed/');
+                else expect(detail).not.toContain('<iframe');
             }
             const history = pageAt(`/history/${style.id}`);
-            expect(history).toContain('History source review');
             expect(history).toContain('noopener noreferrer');
+            expect(history).not.toContain('Source Review');
+            expect(history).not.toContain('History source review');
             expect(history).not.toContain('Proposed Agent');
             expect(history).not.toContain('Tournament &amp; Scoring');
             expect(history).not.toContain('Default counts');
         });
     }
 
-    it('handles missing lessons and empty searches without showing unrelated content', () => {
+    it('handles missing lessons without showing unrelated content', () => {
         expect(pageAt('/library/house/not-a-move')).toContain('That lesson isn’t here');
         expect(pageAt('/library/not-a-style')).toContain('That lesson isn’t here');
-        expect(pageAt('/library/house?q=not-a-movement')).toContain('No matching movements.');
-        expect(pageAt('/library/house?type=technique')).not.toContain('<h3>Loose Legs</h3>');
     });
 
-    it('keeps query filters on the detail-to-list path', () => {
-        expect(pageAt('/library/house/jack?q=jack&type=technique')).toContain('/library/house?q=jack&amp;type=technique');
-    });
-
-    it('keeps adjacent lessons inside the active result set', () => {
-        const html = pageAt('/library/house/jack?type=technique');
-        const pagination = html.match(/<nav class="move-pagination"[\s\S]*?<\/nav>/)?.[0];
-        expect(pagination).not.toContain('href=');
-        expect(html).toContain('Lesson 1 of 1');
-        const outside = pageAt('/library/house/loose-legs?type=technique');
-        expect(outside).toContain('This lesson is outside your current filters.');
-    });
-
-    it('offers mobile switching, section links and one main lesson heading', () => {
+    it('offers mobile switching and keeps the skip link', () => {
         const html = pageAt('/library/house/jack');
-        expect(html).toContain('aria-label="Switch House movement"');
-        expect(html).toContain('href="#mechanics-heading"');
-        expect(html).toContain('href="#sources-heading"');
+        expect(html).toContain('aria-label="Switch House move"');
+        expect(html).toContain('href="/library/house"');
         expect(html).toContain('href="#main-content"');
-        expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-        // Music only mounts after the practice disclosure is opened.
-        expect(html).not.toContain('<iframe');
     });
 });
 

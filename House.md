@@ -58,11 +58,7 @@ For the music history, hear Knuckles discuss his work and view Media Burn's Chic
 
 ## Learning Library
 
-Browse the [House move library](/library/house) for Jack, Loose Legs, Pas de Bourrée, Shuffle and Heel Step. Each lesson distinguishes a named move from a foundational mechanism, explains a credited teaching version, and includes mechanics, cues, common mistakes and sources. Practice rhythms are teaching examples, not mandatory move durations. Video candidates remain labelled **Video pending** until their visible content is checked.
-
-## Source Review
-
-Reviewed 28 November 2026. The music history was compared with Frankie Knuckles' first-person interview and Media Burn's catalogue; the dance's Chicago/New York exchange, social setting and queer cultural context were compared with the UC Riverside resource and Virginia Tech study guide. ISTD was checked for its teaching framework, not treated as the definitive account of origins. Choose Chicago blocked direct retrieval (its indexed summary was consistent). The Pentacle PDF could not be retrieved directly, although its indexed class descriptions were checked. Resident Advisor's official film page and credits were checked, but its documentary was not watched. Existing citations remain for attribution and further reading, without claiming visual or complete full-text verification. No sole inventor, exact step origin, or universal lineage has been added.
+Browse the [House move library](/library/house) for Jack, Loose Legs, Pas de Bourrée, Shuffle and Heel Step. Each move has short how-to steps and a demonstration video.
 
 ## Sources
 

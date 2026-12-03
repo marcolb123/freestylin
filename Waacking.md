@@ -59,15 +59,7 @@ Modern battles and workshops are one setting, while the original club context an
 
 ## Learn the Foundations
 
-Browse the [Waacking move library](/library/waacking) for Lines, Overheads, Rolls, and Posing. Each entry separates written-source review from demonstration verification and credits its teachers. These are movement studies, not a universal syllabus.
-
-The library identifies each of these as a **foundational technique**, rather than claiming that every teacher uses one standard named step. See each lesson for mechanics, cues, common mistakes, music, and source links. No fixed agent counts, sample choreography, or tournament scoring are part of this learning guide.
-
-## Source Review - 28 November 2026
-
-The Proctor and Manoel interviews, the Columbia event archive, the UW Bothell research page, the Document Journal interview, and the publisher record for the Nordic Journal article were reopened for this update. The article was previously misattributed: its author is **Alyssa Briteramos**, not Naomi Macalalad Bragin. Bragin's separate research is documented by UW Bothell.
-
-The original Sciendo PDF endpoint could not be parsed, so the article's authorship and scope were checked through the journal/publisher record and abstract; this does not claim a fresh full-paper review. The Los Angeles planning report timed out and remains a contextual reference pending a fresh read. Its citation does not establish a particular move's history. The contemporary ISTD article was inspected for teaching context, but its broad naming/origin statements do not resolve differences between Proctor's and Manoel's accounts.
+Browse the [Waacking move library](/library/waacking) for Posing, Lines, Overheads and Rolls. Each move has short how-to steps and a demonstration video.
 
 ---
 

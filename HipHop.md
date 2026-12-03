@@ -59,11 +59,7 @@ Begin with Bronx local history, Smithsonian public scholarship, practitioner arc
 
 ## Movement Library
 
-Browse the [Hip-Hop move library](/library/hip-hop) for Running Man, Roger Rabbit, Bart Simpson, and Fila. Each lesson identifies its teaching source, mechanics, practice cues, and a separate video-verification status. These are named social dances, not a universal syllabus.
-
-## Source Review
-
-Reviewed on 28 November 2026: the Smithsonian block-party article, Bronx County Historical Society exhibit, Imani Kai Johnson article, Greg Dimitriadis public extract, RHASDA history, and ISTD specification were opened and checked for the claims used here. The older Smithsonian Folklife page could not be retrieved; its reference remains an archive lead, not a newly verified source. The Bronx newsletter PDF resolved, but its contents were not re-read. The STEEZY movement lessons below were checked as particular teaching versions; their embedded video candidates still require visual verification.
+Browse the [Hip-Hop move library](/library/hip-hop) for Running Man, Roger Rabbit, Bart Simpson and Steve Martin. Each move has short how-to steps and a demonstration video.
 
 ---
 
@@ -81,4 +77,4 @@ Reviewed on 28 November 2026: the Smithsonian block-party article, Bronx County 
 9. [STEEZY, Running Man](https://www.steezy.co/posts/how-to-do-the-running-man) — Nilcia Lieuw-Renfurm, written teaching version.
 10. [STEEZY, Roger Rabbit](https://www.steezy.co/posts/how-to-do-the-roger-rabbit) — Charise Roberts, written teaching version.
 11. [STEEZY, Bart Simpson](https://www.steezy.co/posts/how-to-do-the-bart-simpson) — Charise Roberts, written teaching version.
-12. [STEEZY, Fila](https://www.steezy.co/posts/how-to-do-the-fila) — Charise Roberts, written teaching version.
+12. [STEEZY, Steve Martin](https://www.steezy.co/posts/how-to-do-the-steve-martin) — Charise Roberts, written teaching version.

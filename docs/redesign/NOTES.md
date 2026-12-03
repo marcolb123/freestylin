@@ -1,5 +1,16 @@
 # Freestylin redesign — decisions and verification
 
+## Iteration 2 (3 December 2026): simpler pages
+
+- **Homepage:** removed the "Every session" box, the lineup taglines and move lists, the "Start with …" links and the "Learn the movement" note. Style names are centred in their colour bands. The steps now read "Choose a dance style" and "Learn the vocabulary".
+- **Move pages:** just the move name, 3–4 short imperative steps (modelled on STEEZY's beginner write-ups) and the YouTube demo. Steps and confirmed videos live in `src/content/lessons.js`; the longer sourced mechanics stay in the style files, unused for now.
+- **Removed from the interface:** move search, entry-type filter, sources and teaching credits, status tags, cues, mistakes, music notes, practice tools, previous/next, and the history "Source Review" sections and source-review box.
+- **Hip-Hop:** Fila is replaced by Steve Martin, matching the confirmed video list.
+- **Waacking order:** Posing, Lines, Overheads, Rolls.
+- **Missing links:** Waacking Rolls ("Waacking: Arm Rolls") and Krump Stomp ("KRUMP TUTORIAL #1: BASICS (STOMP)") came without URLs and could not be found by search, so those pages show steps only.
+
+The notes below describe the first iteration.
+
 A design and responsive-layout refactor. Routes, deep links, content, search and
 filters, citations, video-verification labels, practice, music, journal and
 account behaviour are unchanged.

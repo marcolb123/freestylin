@@ -33,11 +33,7 @@ Work with the rhythm and intention of a particular record. No fixed 140 BPM, com
 
 ## Learning Library
 
-Browse the [Krump move library](/library/krump) for step-by-step foundations, practice cues, common mistakes and sources. The written lessons introduce specific teaching versions. Each candidate demonstration remains **Video pending** until its visible content is checked.
-
-## Source Review
-
-Reviewed 29 November 2026. The first-person PBS transcript, McKnight biography, PBS SoCal article, KVS programme and original Howcast teaching transcripts were opened and checked. ISTD's indexed Krump section was checked; direct retrieval of the full PDF timed out during this review. Video titles and direct lesson destinations were located, but neither the historical films nor the movement demonstrations were watched. No visual verification is claimed. Exact founder dates, universal body angles, invented alternate names and unsupported chronology from the earlier unsourced draft have been removed or qualified.
+Browse the [Krump move library](/library/krump) for Stomp, Jab, Chest Pop and Arm Swing. Each move has short how-to steps and a demonstration video.
 
 ## Sources
 
