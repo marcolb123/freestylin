@@ -3,6 +3,15 @@
 Reviewed 28 November 2026. This is an editorial catalogue of credited teaching
 versions, not a universal syllabus or an attribution of invention.
 
+## Update — 3 December 2026
+
+Move pages now show only the move name, short how-to steps (`src/content/lessons.js`)
+and one demonstration video. The site owner confirmed the videos for every move
+except Waacking Rolls and Krump Stomp, whose links are still to be added; those two
+pages show steps only. Search, entry-type filters, on-page sources and source-review
+sections were removed from the interface for this iteration. The sourced mechanics
+and citations below remain in the content files.
+
 ## Implemented experience
 
 - `/` opens a jam-flyer welcome page: a style lineup, a practice entry and account
@@ -33,7 +42,7 @@ what is known. Pending candidates are never embedded as verified demonstrations.
 | Hip-Hop | Running Man | Named social move | Source-reviewed | Pending — video linked by STEEZY |
 | Hip-Hop | Roger Rabbit | Named social move | Source-reviewed | Pending — video linked by STEEZY |
 | Hip-Hop | Bart Simpson | Named social move | Source-reviewed | Pending — video linked by STEEZY |
-| Hip-Hop | Fila | Named social move | Source-reviewed | Pending — video linked by STEEZY |
+| Hip-Hop | Steve Martin (replaces Fila, 3 Dec 2026) | Named social move | Source-reviewed | Confirmed by site owner |
 | House | Jack | Foundational mechanism | Source-reviewed | Pending — Jardy Santiago candidate |
 | House | Loose Legs | Named footwork | Source-reviewed | Pending — Jardy Santiago candidate |
 | House | Pas de Bourrée | Named footwork | Source-reviewed | Pending — Jardy Santiago candidate |

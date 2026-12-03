@@ -2,13 +2,26 @@ import { waacking } from './waacking';
 import { hiphop } from './hiphop';
 import { house } from './house';
 import { krump } from './krump';
+import { lessons } from './lessons';
 
 // Curated teaching content is versioned with the site. User-submitted practice
 // prompts remain in MongoDB; neither a seed nor a migration is needed here.
-export const libraryStyles = [waacking, hiphop, house, krump].map(style => ({
-    ...style,
-    moves: style.moves.map(move => ({ ...move, style: style.name })),
-}));
+// Moves follow the order of lessons.js; each gains its how-to steps and the
+// confirmed demonstration video, which replaces the older candidate link.
+export const libraryStyles = [waacking, hiphop, house, krump].map(style => {
+    const styleLessons = lessons[style.id] || {};
+    const order = Object.keys(styleLessons);
+    const rank = move => (order.includes(move.id) ? order.indexOf(move.id) : order.length);
+    return {
+        ...style,
+        moves: [...style.moves].sort((a, b) => rank(a) - rank(b)).map(move => ({
+            ...move,
+            style: style.name,
+            steps: styleLessons[move.id]?.steps || [],
+            video: styleLessons[move.id]?.video || { status: 'pending', note: 'No confirmed demonstration has been added for this move yet.' },
+        })),
+    };
+});
 
 export const typeLabels = {
     move: 'Named move',
