@@ -14,7 +14,7 @@ This guide preserves **documented history and practice** alongside a teacher-att
 
 ### 1. Cultural Context & History
 
-Punking developed among largely Black and Latino gay men in Los Angeles clubs in the early 1970s, amid disco and funk music. First-generation dancer Tyrone Proctor describes it as coming from the West Coast gay community and stresses that it did **not** begin as locking. Scholar and practitioner accounts distinguish the original community's term *punking* from later uses of *whacking/waacking*; spelling and relationships between the terms are discussed differently by different dancers. Avoid presenting a single rename story as settled fact. [Proctor interview](https://ns1.barcelona-dance.com/reportajes/Waacking-TyroneProctor-Eng1.php); [Briteramos, *Nordic Journal of Dance*](https://reference-global.com/article/10.2478/njd-2023-0017); [Viktor Manoel interview](https://danseinfo.no/nyheter/interview-viktor-manoel-is-keeping-punking-alive/).
+Punking developed among largely Black, Latino and Asian gay men in Los Angeles clubs in the early 1970s, amid disco and funk music. First-generation dancer Tyrone Proctor describes it as coming from the West Coast gay community and stresses that it did **not** begin as locking. Scholar and practitioner accounts distinguish the original community's term *punking* from later uses of *whacking/waacking*; spelling and relationships between the terms are discussed differently by different dancers. Avoid presenting a single rename story as settled fact. [Proctor interview](https://ns1.barcelona-dance.com/reportajes/Waacking-TyroneProctor-Eng1.php); [Briteramos, *Nordic Journal of Dance*](https://reference-global.com/article/10.2478/njd-2023-0017); [Viktor Manoel interview](https://danseinfo.no/nyheter/interview-viktor-manoel-is-keeping-punking-alive/).
 
 The club was a site for self-expression and community under racial and anti-gay exclusion. This context is more specific than a generic story of “freedom.” The City of Los Angeles' historic context for gay Latino clubs documents why such venues mattered socially, though it does not establish any particular waacking move's origin. [Los Angeles City Planning](https://planning.lacity.gov/StaffRpt/CHC/12-3-15/10.Circus%20Disco_UC.pdf). Early dancers also appeared on *Soul Train* and worked in professional performance; later teachers and events helped renew international interest. [Proctor interview](https://ns1.barcelona-dance.com/reportajes/Waacking-TyroneProctor-Eng1.php); [Princess Lockerooo interview](https://www.documentjournal.com/2021/03/princess-lockerooo-and-rich-james-are-leading-the-waacking-revival/).
 
@@ -24,7 +24,7 @@ Do not assign one sole founder. Proctor is a first-generation witness; Viktor Ma
 
 - **Expression and presentation:** Character, gesture, pose, and musical phrasing can convey attitude or a dramatic idea. Manoel warns that reducing punking to fast arms misses the fuller dance. [Manoel interview](https://danseinfo.no/nyheter/interview-viktor-manoel-is-keeping-punking-alive/).
 - **Music-led improvisation:** A phrase should answer accents, breaks, vocals, and changes in energy, rather than merely run a preset arm pattern. [ISTD, *The art of waacking*](https://www.istd.org/discover/news/the-art-of-waacking/).
-- **Community and credit:** Name punking's Black and Latino queer Los Angeles roots when sharing waacking. Do not treat vogue, locking, and waacking as interchangeable; each has its own communities and history. [Briteramos](https://reference-global.com/article/10.2478/njd-2023-0017); [ISTD street dance overview](https://www.istd.org/dance/dance-genres/street/).
+- **Community and credit:** Name punking's Black, Latino and Asian queer Los Angeles roots when sharing waacking. Do not treat vogue, locking, and waacking as interchangeable; each has its own communities and history. [Briteramos](https://reference-global.com/article/10.2478/njd-2023-0017); [ISTD street dance overview](https://www.istd.org/dance/dance-genres/street/).
 
 ### 3. Foundational Movement Vocabulary
 
@@ -60,6 +60,14 @@ Modern battles and workshops are one setting, while the original club context an
 ## Learn the Foundations
 
 Browse the [Waacking move library](/library/waacking) for Posing, Lines, Overheads and Rolls. Each move has short how-to steps and a demonstration video.
+
+## Pioneers
+
+- **Tyrone Proctor**: First-generation punker, Soul Train dancer and member of the Outrageous Waack Dancers; later a mentor in the revival.
+- **Viktor Manoel**: An originator of punking who still teaches it and corrects lost context.
+- **Andrew Frank**: Los Angeles club dancer often credited among the originators of punking.
+- **Princess Lockerooo**: Led the international revival with Proctor as her mentor, and teaches the history of the dance.
+- **Archie Burnett**: New York dancer who helped carry waacking through the city's club scene.
 
 ---
 

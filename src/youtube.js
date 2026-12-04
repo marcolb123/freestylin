@@ -21,3 +21,6 @@ export function extractYouTubeId(value) {
     }
     return typeof id === 'string' && /^[\w-]{11}$/.test(id) ? id : null;
 }
+
+/** Thumbnail YouTube serves for a video id. */
+export const thumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;

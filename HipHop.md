@@ -61,6 +61,14 @@ Begin with Bronx local history, Smithsonian public scholarship, practitioner arc
 
 Browse the [Hip-Hop move library](/library/hip-hop) for Running Man, Roger Rabbit, Bart Simpson and Steve Martin. Each move has short how-to steps and a demonstration video.
 
+## Pioneers
+
+- **Cindy Campbell and DJ Kool Herc**: The sister and brother behind the August 1973 party at 1520 Sedgwick Avenue in the Bronx.
+- **Buddha Stretch**: New York dancer and founder of Elite Force, who shaped hip-hop social dance in clubs and music videos.
+- **Link**: Elite Force dancer known for the New York party dances.
+- **Marjory Smarth**: Hip-hop and house dancer who has taught the social dances around the world.
+- **Rennie Harris**: Philadelphia choreographer, founder of Puremovement and the Rennie Harris American Street Dance Archive.
+
 ---
 
 ## Sources

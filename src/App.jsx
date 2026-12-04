@@ -4,7 +4,7 @@ import "./App.css";
 import { apiFetch, fetchPages } from "./api";
 import { isWebUrl } from "./web-url.js";
 import { AuthContext, useAuth } from "./auth-context";
-import { STYLE_META, styleColor, styleTempo } from "../styles.js";
+import { STYLE_META, STYLES, styleColor, styleTempo } from "../styles.js";
 import { iconMap, availableIcons } from "./icons";
 import YouTubeEmbed from "./components/YouTubeEmbed";
 import { ProtectedRoute, AdminRoute } from "./components/RouteGuards";
@@ -12,6 +12,10 @@ import MusicPanel from "./components/MusicPanel";
 import JournalPage from "./JournalPage";
 import PracticeProvider from "./practice/PracticeProvider";
 import PracticePanel from "./practice/PracticePanel";
+import RoundTimer from "./practice/RoundTimer";
+import OwnPromptDialog from "./practice/OwnPromptDialog";
+import InspirationGrid from "./components/InspirationGrid";
+import VideoManager from "./components/VideoManager";
 import { usePractice } from "./practice/practice-context";
 import HomePage from "./HomePage";
 import LibraryPage from "./LibraryPage";
@@ -30,6 +34,11 @@ import {
     RotateCw,
     Heart,
     BookOpen,
+    PenLine,
+    Save,
+    Send,
+    ChevronDown,
+    List as ListIcon,
     Link as LinkIcon
 } from "lucide-react";
 
@@ -225,7 +234,7 @@ function SubmitPromptPage() {
     const [formData, setFormData] = useState({
         label: '',
         description: '',
-        style: 'Foundation',
+        style: STYLES[0],
         tips: [''],
         drills: [{ icon: 'Target', text: '' }] ,
         links: [{ title: '', url: '', type: 'youtube' }]
@@ -327,7 +336,6 @@ function SubmitPromptPage() {
                         <textarea placeholder="Brief description of the dance concept" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} required rows={3} />
                     </label>
 
-                    {/* Style — without this every submission silently defaults to Foundation */}
                     <fieldset className="field-group">
                         <legend>Style</legend>
                         <div className="genre-chips">
@@ -340,7 +348,6 @@ function SubmitPromptPage() {
                                 );
                             })}
                         </div>
-                        <p className="meta">Pick "Foundation" for fundamentals that belong to every style.</p>
                     </fieldset>
 
                     {/* Tips Section */}
@@ -499,6 +506,8 @@ function AdminDashboard() {
                         <div className="stat-card"><dt>Total likes</dt><dd>{stats.totalLikes}</dd></div>
                     </dl>
                 )}
+
+                <VideoManager />
 
                 <h2 className="section-heading">Prompt management</h2>
                 <div className="genre-chips admin-filters" role="group" aria-label="Filter prompts by status">
@@ -708,7 +717,7 @@ function FavoritesPage() {
                         {favorites.map(prompt => (
                             <li key={prompt._id} className="prompt-card favorite-card" style={{ '--style-color': styleColor(prompt.style) }}>
                                 <div className="prompt-card-head">
-                                    <span className="tag style-tag">{prompt.style || 'Foundation'}</span>
+                                    <span className="tag style-tag">{prompt.style}</span>
                                     <FavoriteButton prompt={prompt} isFavorited={true} onToggle={handleRemoveFavorite} />
                                 </div>
                                 <h2 className="display prompt-title">{prompt.label}</h2>
@@ -729,54 +738,54 @@ function FavoritesPage() {
     );
 }
 
+const RECENT_KEY = 'freestylin:recent-prompts';
+const SESSION_KEY = 'freestylin:session-prompts';
+const readStore = (store, key) => {
+    try {
+        const value = JSON.parse(store.getItem(key));
+        return Array.isArray(value) ? value : [];
+    } catch {
+        return [];
+    }
+};
+const writeStore = (store, key, value) => {
+    try {
+        store.setItem(key, JSON.stringify(value));
+    } catch {
+        // Best effort: private mode or full storage only loses the shortcut.
+    }
+};
+const OWN_STATUS = { session: 'This session', private: 'Saved', pending: 'In review', rejected: 'Not approved' };
+
 function PromptCard() {
     const [searchParams] = useSearchParams();
-    // ─────────────────────────────────────────────────────────
-    // 🔄 STATE VARIABLES: Track what's happening in the app
-    // ─────────────────────────────────────────────────────────
     const { user } = useAuth();
     const { setBpm } = usePractice();
     const navigate = useNavigate();
-    const [index, setIndex] = useState(0);
+    const [current, setCurrent] = useState(null);
     const [showTips, setShowTips] = useState(false);
     const [showResources, setShowResources] = useState(false);
     const [showDrills, setShowDrills] = useState(false);
     const [prompts, setPrompts] = useState([]);
+    const [ownPrompts, setOwnPrompts] = useState([]);
+    const [sessionPrompts, setSessionPrompts] = useState(() => readStore(sessionStorage, SESSION_KEY));
+    const [recents, setRecents] = useState(() => readStore(localStorage, RECENT_KEY));
     const [refresh, setRefresh] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedStyle, setSelectedStyle] = useState(() => {
         const requested = searchParams.get('style');
-        return STYLE_META.some(style => style.name === requested) ? requested : null;
+        return STYLES.includes(requested) ? requested : null;
     });
-
-    // Only offer chips for styles that actually have prompts, so the filter
-    // can't lead somewhere empty.
-    const availableStyles = useMemo(() => {
-        const present = new Set(prompts.map(p => p.style || 'Foundation'));
-        return STYLE_META.filter(s => present.has(s.name));
-    }, [prompts]);
+    const [browseOpen, setBrowseOpen] = useState(false);
+    const [browseStyle, setBrowseStyle] = useState(() => selectedStyle || STYLES[0]);
+    const [ownOpen, setOwnOpen] = useState(false);
+    const [ownState, setOwnState] = useState({ status: 'idle', message: '' });
 
     const visiblePrompts = useMemo(
-        () => selectedStyle
-            ? prompts.filter(p => (p.style || 'Foundation') === selectedStyle)
-            : prompts,
+        () => selectedStyle ? prompts.filter(p => p.style === selectedStyle) : prompts,
         [prompts, selectedStyle]
     );
-
-    const current = visiblePrompts[index];
-
-    const chooseStyle = (style) => {
-        setSelectedStyle(style);
-        setIndex(0);              // the old index may not exist in the new set
-        setShowTips(false);
-        setShowResources(false);
-        setShowDrills(false);
-
-        // Seed the metronome at a tempo the style is actually danced at, so
-        // "Krump" doesn't start you at a house tempo. Still draggable after.
-        if (style) setBpm(styleTempo(style).default);
-    };
 
     useEffect(() => {
         const controller = new AbortController();
@@ -784,69 +793,187 @@ function PromptCard() {
         setLoading(true);
         setError(null);
         fetchPages(`/api/prompts${query}`, { signal: controller.signal })
-            .then(data => {
-                if (controller.signal.aborted) return;
-                setPrompts(data);
-                setIndex(0);
-                if (!data.length) setError('No prompts available yet.');
-            })
+            .then(data => { if (!controller.signal.aborted) setPrompts(data); })
             .catch(error => { if (!controller.signal.aborted) setError(error.message); })
             .finally(() => { if (!controller.signal.aborted) setLoading(false); });
         return () => controller.abort();
     }, [user, refresh]);
 
-    // ─────────────────────────────────────────────────────────
-    // 🎲 SPIN PROMPT: Get a random prompt
-    // ─────────────────────────────────────────────────────────
-    function spinPrompt() {
-        if (visiblePrompts.length === 0) return;
+    // The dancer's own saved and submitted prompts.
+    useEffect(() => {
+        if (!user) {
+            setOwnPrompts([]);
+            return undefined;
+        }
+        const controller = new AbortController();
+        apiFetch('/api/me/prompts', { signal: controller.signal })
+            .then(data => { if (!controller.signal.aborted) setOwnPrompts(data); })
+            .catch(() => { /* the community list still works without these */ });
+        return () => controller.abort();
+    }, [user]);
+
+    const closePanels = () => {
         setShowTips(false);
         setShowResources(false);
         setShowDrills(false);
-        // With more than one to choose from, never land on the current prompt
-        // again — spinning and getting the same thing feels broken.
-        let next = Math.floor(Math.random() * visiblePrompts.length);
-        if (visiblePrompts.length > 1 && next === index) {
-            next = (next + 1 + Math.floor(Math.random() * (visiblePrompts.length - 1))) % visiblePrompts.length;
+    };
+
+    const remember = (prompt) => setRecents(previous => {
+        const next = [{ id: prompt._id, label: prompt.label, style: prompt.style }, ...previous.filter(item => item.id !== prompt._id)].slice(0, 5);
+        writeStore(localStorage, RECENT_KEY, next);
+        return next;
+    });
+
+    const loadPrompt = (prompt) => {
+        closePanels();
+        setCurrent(prompt);
+        setOwnState({ status: 'idle', message: '' });
+        remember(prompt);
+    };
+
+    const chooseStyle = (style) => {
+        setSelectedStyle(style);
+        if (style) {
+            setBrowseStyle(style);
+            // Seed the metronome at a tempo the style is danced at. Still adjustable.
+            setBpm(styleTempo(style).default);
+            if (current && current.style !== style) setCurrent(null);
         }
-        setIndex(next);
+    };
+
+    function spinPrompt() {
+        const pool = visiblePrompts.length > 1 ? visiblePrompts.filter(p => p._id !== current?._id) : visiblePrompts;
+        if (!pool.length) return;
+        setBrowseOpen(false);
+        loadPrompt(pool[Math.floor(Math.random() * pool.length)]);
     }
 
-    if (loading) {
-        return (
-            <div className="prompt-card" role="status">
-                <h2 className="display prompt-title">Loading prompts...</h2>
-                <p className="prompt-subtitle">Please wait while we fetch the dance prompts.</p>
-            </div>
-        );
-    }
+    const everyPrompt = [...prompts, ...ownPrompts, ...sessionPrompts];
+    const openRecent = (item) => {
+        const prompt = everyPrompt.find(p => p._id === item.id);
+        if (prompt) {
+            setBrowseOpen(false);
+            loadPrompt(prompt);
+            return;
+        }
+        setRecents(previous => {
+            const next = previous.filter(entry => entry.id !== item.id);
+            writeStore(localStorage, RECENT_KEY, next);
+            return next;
+        });
+    };
 
-    // Rendered above the card in every non-loading state, so the dancer can
-    // always switch styles — including out of one that has nothing in it.
-    const styleFilter = availableStyles.length > 0 && (
+    const applyOwnPrompt = (prompt) => {
+        setSessionPrompts(previous => {
+            const next = [prompt, ...previous].slice(0, 20);
+            writeStore(sessionStorage, SESSION_KEY, next);
+            return next;
+        });
+        setOwnOpen(false);
+        loadPrompt(prompt);
+    };
+
+    const saveOwnPrompt = async (visibility) => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+        setOwnState({ status: 'saving', message: '' });
+        try {
+            const { label, description, style, tips } = current;
+            const saved = await apiFetch('/api/prompts', { body: { label, description, style, tips, visibility } });
+            setOwnPrompts(previous => [saved, ...previous]);
+            setSessionPrompts(previous => {
+                const next = previous.filter(p => p._id !== current._id);
+                writeStore(sessionStorage, SESSION_KEY, next);
+                return next;
+            });
+            setRecents(previous => {
+                const next = previous.map(item => item.id === current._id ? { ...item, id: saved._id } : item);
+                writeStore(localStorage, RECENT_KEY, next);
+                return next;
+            });
+            setCurrent(saved);
+            setOwnState({
+                status: 'done',
+                message: visibility === 'private'
+                    ? 'Saved to your account. Find it under Browse prompts.'
+                    : 'Sent for review. Once an admin approves it, everyone can spin it.'
+            });
+        } catch (error) {
+            setOwnState({ status: 'error', message: error.message || 'That didn’t save. Try again.' });
+        }
+    };
+
+    const browseCommunity = prompts.filter(p => p.style === browseStyle);
+    const browseOwn = [...sessionPrompts, ...ownPrompts.filter(p => p.status !== 'approved')].filter(p => p.style === browseStyle);
+
+    const browseButton = (
+        <button type="button" className={`btn btn-secondary btn-lg browse-button ${browseOpen ? 'active' : ''}`} aria-expanded={browseOpen} aria-controls="browse-panel" onClick={() => setBrowseOpen(open => !open)}>
+            <ListIcon size={20} aria-hidden="true" /> Browse prompts <ChevronDown size={18} aria-hidden="true" className="chevron" />
+        </button>
+    );
+
+    const browsePanel = browseOpen && (
+        <div id="browse-panel" className="browse-panel">
+            <label className="field">Style
+                <select value={browseStyle} onChange={e => setBrowseStyle(e.target.value)}>
+                    {STYLE_META.map(style => <option key={style.name} value={style.name}>{style.name}</option>)}
+                </select>
+            </label>
+            {browseCommunity.length > 0 ? (
+                <ul className="browse-list" aria-label={`${browseStyle} prompts`}>
+                    {browseCommunity.map(prompt => (
+                        <li key={prompt._id}>
+                            <button type="button" className={`browse-item ${current?._id === prompt._id ? 'selected' : ''}`} aria-current={current?._id === prompt._id ? 'true' : undefined} onClick={() => { setBrowseOpen(false); loadPrompt(prompt); }}>
+                                <strong>{prompt.label}</strong>
+                                <span>{prompt.description}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            ) : <p className="practice-note">No {browseStyle} prompts yet.</p>}
+            {browseOwn.length > 0 && (
+                <>
+                    <h3 className="kicker">Your prompts</h3>
+                    <ul className="browse-list" aria-label={`Your ${browseStyle} prompts`}>
+                        {browseOwn.map(prompt => (
+                            <li key={prompt._id}>
+                                <button type="button" className={`browse-item ${current?._id === prompt._id ? 'selected' : ''}`} onClick={() => { setBrowseOpen(false); loadPrompt(prompt); }}>
+                                    <strong>{prompt.label} <span className="tag">{OWN_STATUS[prompt.status]}</span></strong>
+                                    <span>{prompt.description}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+            {recents.length > 0 && (
+                <>
+                    <h3 className="kicker">Recently used</h3>
+                    <ul className="recent-list">
+                        {recents.map(item => (
+                            <li key={item.id}>
+                                <button type="button" className="genre-chip" style={{ '--chip-color': styleColor(item.style) }} onClick={() => openRecent(item)}>{item.label}</button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </div>
+    );
+
+    const styleFilter = (
         <div className="style-filter" role="group" aria-labelledby="style-filter-title">
             <h2 id="style-filter-title" className="kicker">Choose your style</h2>
             <div className="genre-chips">
-                <button
-                    type="button"
-                    className={`genre-chip ${selectedStyle === null ? "active" : ""}`}
-                    onClick={() => chooseStyle(null)}
-                    aria-pressed={selectedStyle === null}
-                    style={{ '--chip-color': 'var(--signal)' }}
-                >
+                <button type="button" className={`genre-chip ${selectedStyle === null ? 'active' : ''}`} onClick={() => chooseStyle(null)} aria-pressed={selectedStyle === null} style={{ '--chip-color': 'var(--signal)' }}>
                     All styles
                 </button>
-                {availableStyles.map(style => {
+                {STYLE_META.map(style => {
                     const active = selectedStyle === style.name;
                     return (
-                        <button
-                            type="button"
-                            key={style.name}
-                            className={`genre-chip ${active ? "active" : ""}`}
-                            onClick={() => chooseStyle(style.name)}
-                            aria-pressed={active}
-                            style={{ '--chip-color': style.color }}
-                        >
+                        <button type="button" key={style.name} className={`genre-chip ${active ? 'active' : ''}`} onClick={() => chooseStyle(style.name)} aria-pressed={active} style={{ '--chip-color': style.color }}>
                             {style.name}
                         </button>
                     );
@@ -855,103 +982,128 @@ function PromptCard() {
         </div>
     );
 
-    if (error) {
-        return (
+    const spinButton = (
+        <button type="button" className="btn btn-primary btn-lg spin-button" onClick={spinPrompt} disabled={!visiblePrompts.length}>
+            <Sparkles size={20} aria-hidden="true" /> {current ? 'Spin again' : 'Spin'}
+        </button>
+    );
+
+    let card;
+    if (loading) {
+        card = (
+            <div className="prompt-card" role="status">
+                <h2 className="display prompt-title">Loading prompts…</h2>
+            </div>
+        );
+    } else if (error) {
+        card = (
             <div className="prompt-card">
                 <h2 className="display prompt-title">Prompts didn’t load</h2>
                 <p className="notice notice-error" role="alert">{error}</p>
                 <div className="button-group">
-                    <button className="btn btn-primary" onClick={() => setRefresh(value => value + 1)}>
+                    <button type="button" className="btn btn-primary" onClick={() => setRefresh(value => value + 1)}>
                         <RotateCw size={18} aria-hidden="true" /> Retry
                     </button>
                 </div>
             </div>
         );
-    }
-
-    if (!current) {
-        // Distinguish "nothing seeded at all" from "this style has nothing yet",
-        // since the fix is different for each.
-        const filteredEmpty = prompts.length > 0 && selectedStyle !== null;
-        return (
+    } else if (!current) {
+        card = (
+            <article className="prompt-card prompt-card-blank" aria-labelledby="prompt-title" style={selectedStyle ? { '--style-color': styleColor(selectedStyle) } : undefined}>
+                <p className="kicker">Practice prompt</p>
+                <h2 id="prompt-title" className="display prompt-title">Pick a style and spin</h2>
+                {styleFilter}
+                {!visiblePrompts.length && (
+                    <p className="practice-note">
+                        {prompts.length ? `No ${selectedStyle} prompts yet. Write your own, or pick another style.` : 'No prompts yet. Run "npm run seed" to add the starter set.'}
+                    </p>
+                )}
+                <div className="button-group">
+                    {spinButton}
+                    {browseButton}
+                </div>
+                {browsePanel}
+            </article>
+        );
+    } else {
+        const isOwn = current.status !== 'approved';
+        const videoLinks = (current.links || []).filter(l => l.type === 'youtube' || !l.type);
+        const webLinks = (current.links || []).filter(l => l.type === 'website' && isWebUrl(l.url));
+        card = (
             <>
                 {styleFilter}
-                <div className="prompt-card">
-                    <h2 className="display prompt-title">
-                        {filteredEmpty ? `No ${selectedStyle} prompts yet` : 'No prompts available'}
-                    </h2>
-                    <p className="prompt-subtitle">
-                        {filteredEmpty
-                            ? 'Pick another style, or submit a prompt for this one.'
-                            : 'Run "npm run seed" to add initial prompts to the database.'}
-                    </p>
-                    <div className="button-group">
-                        {filteredEmpty ? (
-                            <button className="btn btn-primary" onClick={() => chooseStyle(null)}>
-                                <Sparkles size={18} aria-hidden="true" /> Show all styles
-                            </button>
-                        ) : (
-                            <button className="btn btn-primary" onClick={() => setRefresh(value => value + 1)}>
-                                <RotateCw size={18} aria-hidden="true" /> Refresh
-                            </button>
-                        )}
-                    </div>
-                </div>
-            </>
-        );
-    }
-
-    const videoLinks = current.links.filter(l => l.type === 'youtube' || !l.type);
-    const webLinks = current.links.filter(l => l.type === 'website' && isWebUrl(l.url));
-
-    // ─────────────────────────────────────────────────────────
-    // 🎨 RENDER: What shows on screen
-    // ─────────────────────────────────────────────────────────
-    return (
-        <div className="practice-layout">
-            <div className="practice-main">
-                {styleFilter}
                 <article className="prompt-card" aria-labelledby="prompt-title" style={{ '--style-color': styleColor(current.style) }}>
-                    {/* ─────── HEADER ─────── */}
                     <div className="prompt-card-head">
-                        <span className="tag style-tag">{current.style || 'Foundation'}</span>
-                        {user && (
+                        <span className="prompt-tags">
+                            <span className="tag style-tag">{current.style}</span>
+                            {isOwn && <span className="tag">{OWN_STATUS[current.status] || 'Yours'}</span>}
+                        </span>
+                        {user && !isOwn && (
                             <FavoriteButton
                                 prompt={current}
                                 isFavorited={current.isFavorited || false}
-                                onToggle={(id, isFavorited) => setPrompts(items => items.map(
-                                    prompt => prompt._id === id ? { ...prompt, isFavorited } : prompt
-                                ))}
+                                onToggle={(id, isFavorited) => {
+                                    setPrompts(items => items.map(prompt => prompt._id === id ? { ...prompt, isFavorited } : prompt));
+                                    setCurrent(prompt => prompt && prompt._id === id ? { ...prompt, isFavorited } : prompt);
+                                }}
                             />
                         )}
                     </div>
                     <h2 id="prompt-title" className="display prompt-title" aria-live="polite">{current.label}</h2>
                     <p className="prompt-subtitle">{current.description}</p>
 
-                    {/* ─────── BUTTONS ─────── */}
                     <div className="button-group">
-                        <button type="button" className="btn btn-primary btn-lg spin-button" onClick={spinPrompt}>
-                            <Sparkles size={20} aria-hidden="true" /> Spin prompt
-                        </button>
-                        <div className="prompt-toggles">
-                            <button type="button" className={`btn btn-toggle ${showTips ? "active" : ""}`} aria-pressed={showTips} onClick={() => setShowTips((s) => !s)}>
-                                <Lightbulb size={18} aria-hidden="true" /> Tips
-                            </button>
-                            <button type="button" className={`btn btn-toggle ${showResources ? "active" : ""}`} aria-pressed={showResources} onClick={() => setShowResources((s) => !s)}>
-                                <Youtube size={18} aria-hidden="true" /> Resources
-                            </button>
-                            <button type="button" className={`btn btn-toggle ${showDrills ? "active" : ""}`} aria-pressed={showDrills} onClick={() => setShowDrills((s) => !s)}>
-                                <Dumbbell size={18} aria-hidden="true" /> Drills
-                            </button>
-                        </div>
-                        {user && (
-                            <button type="button" className="text-link log-link" onClick={() => navigate('/journal', { state: { promptId: current._id } })}>
-                                <BookOpen size={18} aria-hidden="true" /> Log this session
-                            </button>
-                        )}
+                        {spinButton}
+                        {browseButton}
                     </div>
+                    {browsePanel}
 
-                    {/* ─────── TIPS LIST ─────── */}
+                    {(current.tips?.length > 0 || current.links?.length > 0 || current.drills?.length > 0) && (
+                        <div className="prompt-toggles">
+                            {current.tips?.length > 0 && (
+                                <button type="button" className={`btn btn-toggle ${showTips ? 'active' : ''}`} aria-pressed={showTips} onClick={() => setShowTips(s => !s)}>
+                                    <Lightbulb size={18} aria-hidden="true" /> Tips
+                                </button>
+                            )}
+                            {current.links?.length > 0 && (
+                                <button type="button" className={`btn btn-toggle ${showResources ? 'active' : ''}`} aria-pressed={showResources} onClick={() => setShowResources(s => !s)}>
+                                    <Youtube size={18} aria-hidden="true" /> Resources
+                                </button>
+                            )}
+                            {current.drills?.length > 0 && (
+                                <button type="button" className={`btn btn-toggle ${showDrills ? 'active' : ''}`} aria-pressed={showDrills} onClick={() => setShowDrills(s => !s)}>
+                                    <Dumbbell size={18} aria-hidden="true" /> Drills
+                                </button>
+                            )}
+                        </div>
+                    )}
+                    {user && !isOwn && (
+                        <button type="button" className="text-link log-link" onClick={() => navigate('/journal', { state: { promptId: current._id } })}>
+                            <BookOpen size={18} aria-hidden="true" /> Log this session
+                        </button>
+                    )}
+
+                    {current.status === 'session' && (
+                        <div className="own-actions">
+                            <p className="practice-note">This prompt only lives in this session.</p>
+                            {user ? (
+                                <div className="form-actions">
+                                    <button type="button" className="btn btn-secondary" disabled={ownState.status === 'saving'} onClick={() => saveOwnPrompt('private')}>
+                                        <Save size={18} aria-hidden="true" /> Save to my account
+                                    </button>
+                                    <button type="button" className="btn btn-secondary" disabled={ownState.status === 'saving'} onClick={() => saveOwnPrompt('review')}>
+                                        <Send size={18} aria-hidden="true" /> Share for everyone
+                                    </button>
+                                </div>
+                            ) : (
+                                <p className="practice-note"><Link to="/login" className="text-link">Log in</Link> to save it to your account or share it for review.</p>
+                            )}
+                        </div>
+                    )}
+                    {ownState.message && (
+                        <p className={`notice ${ownState.status === 'error' ? 'notice-error' : 'notice-success'}`} role={ownState.status === 'error' ? 'alert' : 'status'}>{ownState.message}</p>
+                    )}
+
                     {showTips && (
                         <section className="content-box tips-box">
                             <h3><Lightbulb size={20} aria-hidden="true" /> Practice tips</h3>
@@ -959,7 +1111,6 @@ function PromptCard() {
                         </section>
                     )}
 
-                    {/* ─────── RESOURCES (YouTube & Links) ─────── */}
                     {showResources && (
                         <section className="content-box resources-box">
                             {videoLinks.length > 0 && (
@@ -979,7 +1130,7 @@ function PromptCard() {
                                     <ul className="resource-links">
                                         {webLinks.map((link, i) => (
                                             <li key={`link-${i}`}>
-                                                <a href={isWebUrl(link.url) ? link.url : undefined} target="_blank" rel="noreferrer" className="text-link">
+                                                <a href={link.url} target="_blank" rel="noreferrer" className="text-link">
                                                     <LinkIcon size={16} aria-hidden="true" /> {link.title}
                                                 </a>
                                             </li>
@@ -991,7 +1142,6 @@ function PromptCard() {
                         </section>
                     )}
 
-                    {/* ─────── DRILLS BOX ─────── */}
                     {showDrills && (
                         <section className="content-box drills-box">
                             <h3><Dumbbell size={20} aria-hidden="true" /> Practice drills</h3>
@@ -1009,14 +1159,28 @@ function PromptCard() {
                         </section>
                     )}
                 </article>
+            </>
+        );
+    }
+
+    return (
+        <div className="practice-layout">
+            <div className="practice-main">{card}</div>
+
+            <aside className="practice-rail" aria-label="Practice tools">
+                <button type="button" className="btn btn-secondary btn-block own-prompt-button" onClick={() => setOwnOpen(true)}>
+                    <PenLine size={18} aria-hidden="true" /> Submit your own prompt
+                </button>
+                <PracticePanel />
+                <RoundTimer prompt={current} />
+                <MusicPanel style={selectedStyle || current?.style || null} />
+            </aside>
+
+            <div className="practice-inspire">
+                <InspirationGrid style={selectedStyle} />
             </div>
 
-            <aside className="practice-rail" aria-label="Count, tempo and music">
-                {/* ─────── PRACTICE ENGINE ─────── */}
-                <PracticePanel />
-                {/* ─────── MUSIC ─────── */}
-                <MusicPanel style={selectedStyle} />
-            </aside>
+            <OwnPromptDialog open={ownOpen} onClose={() => setOwnOpen(false)} onUse={applyOwnPrompt} defaultStyle={selectedStyle || current?.style} />
         </div>
     );
 }
