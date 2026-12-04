@@ -35,6 +35,15 @@ Work with the rhythm and intention of a particular record. No fixed 140 BPM, com
 
 Browse the [Krump move library](/library/krump) for Stomp, Jab, Chest Pop and Arm Swing. Each move has short how-to steps and a demonstration video.
 
+## Pioneers
+
+- **Ceasare "Tight Eyez" Willis**: One of the central names in every account of krump.
+- **Jo'Artis "Big Mijo" Ratti**: Developed krump alongside Tight Eyez in South Los Angeles.
+- **Marquisa "Miss Prissy" Gardner**: Describes herself as one of the five creators, with a focus on chest work in her teaching.
+- **Lil' C**: Named among the creators in the PBS account.
+- **Jason "Dragon" Green**: Named among the creators in the PBS account.
+- **Tommy the Clown**: Associated with clowning, the Los Angeles practice krump grew up around.
+
 ## Sources
 
 1. [Miss Prissy with Dr. Taj Frazier, *Outside the Lyrics*, PBS (2024)](https://www.pbs.org/video/how-this-west-coast-dance-style-took-over-america-wu2db2/) - first-person cultural context, contributor account and foundation discussion; transcript reviewed.

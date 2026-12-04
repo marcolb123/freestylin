@@ -43,7 +43,6 @@ function StyleIndex({ history }) {
         <Link to={`/${history ? 'history' : 'library'}/${style.id}`} className="style-index-link">
             <span className="style-index-num" aria-hidden="true">{pad(i + 1)}</span>
             <strong className="display">{style.name}</strong>
-            <span className="style-index-tagline">{style.tagline}</span>
             <span className="meta">{history ? 'Read history & culture' : `${style.moves.length} moves`}</span>
         </Link>
     </li>)}</ol>;
@@ -79,7 +78,6 @@ export default function LibraryPage({ history = false }) {
                     <header className="history-head">
                         <p className="kicker"><span className="style-dot" aria-hidden="true" />{style.name} · History &amp; culture</p>
                         <h1 id="history-title" className="display page-title">{style.name}: beyond the steps</h1>
-                        <p className="standfirst">{style.tagline}</p>
                     </header>
                     <div className="history-layout">
                         <nav className="history-contents" aria-label={`${style.name} history contents`}>
@@ -103,7 +101,6 @@ export default function LibraryPage({ history = false }) {
                     </div>}
                     {move ? <MoveDetail key={`${style.id}/${move.id}`} style={style} move={move} /> : <section className="style-overview" aria-labelledby="overview-title">
                         <h1 id="overview-title" className="display page-title">{style.name} moves</h1>
-                        <p className="standfirst">{style.tagline}</p>
                         <ol className="entry-list">{style.moves.map((item, i) => <li key={item.id}><Link to={`/library/${style.id}/${item.id}`} className="library-entry">
                             <span className="entry-num display" aria-hidden="true">{pad(i + 1)}</span>
                             <span className="entry-name display">{item.name}</span>

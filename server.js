@@ -96,7 +96,20 @@ const JournalEntrySchema = new mongoose.Schema({
 // One entry per dancer per day — POST upserts into it.
 JournalEntrySchema.index({ user: 1, date: -1 }, { unique: true });
 
+// A battle or showcase clip for the "Get inspired" grid. Admins paste a
+// YouTube link; the title and channel come from YouTube's oEmbed endpoint.
+const InspirationVideoSchema = new mongoose.Schema({
+  videoId: { type: String, required: true, unique: true, match: /^[\w-]{11}$/ },
+  title: { type: String, required: true, maxlength: 300 },
+  author: { type: String, default: '', maxlength: 200 },
+  style: { type: String, enum: STYLES, required: true },
+  addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  createdAt: { type: Date, default: Date.now }
+});
+InspirationVideoSchema.index({ style: 1, createdAt: -1 });
+
 const User = mongoose.model('User', UserSchema);
+const InspirationVideo = mongoose.model('InspirationVideo', InspirationVideoSchema);
 const JournalEntry = mongoose.model('JournalEntry', JournalEntrySchema);
 
 // ═══════════════════════════════════════════════════════════
@@ -245,6 +258,10 @@ app.get('/api/prompts', searchLimit, async (req, res) => {
         return res.status(400).json({ error: `Unknown style. Expected one of: ${STYLES.join(', ')}` });
       }
       filter.style = style;
+    } else {
+      // Retired styles (Breaking, Popping, Foundation) stay out of the list
+      // even if an older database still holds them.
+      filter.style = { $in: STYLES };
     }
 
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
@@ -299,7 +316,7 @@ app.get('/api/prompts', searchLimit, async (req, res) => {
 
 app.post('/api/prompts', authMiddleware, async (req, res) => {
   try {
-    const { label, description, tips, drills, links, style } = req.body ?? {};
+    const { label, description, tips, drills, links, style, visibility } = req.body ?? {};
 
     // Validate required fields
     if (typeof label !== 'string' || !label.trim() || typeof description !== 'string' || !description.trim()) {
@@ -308,6 +325,15 @@ app.post('/api/prompts', authMiddleware, async (req, res) => {
 
     if (style && !STYLES.includes(style)) {
       return res.status(400).json({ error: `Unknown style. Expected one of: ${STYLES.join(', ')}` });
+    }
+
+    // 'private' saves the prompt to the dancer's own account; anything else
+    // goes to the review queue for everyone.
+    if (visibility !== undefined && !['private', 'review'].includes(visibility)) {
+      return res.status(400).json({ error: 'Visibility must be "private" or "review"' });
+    }
+    if (label.length > 120 || description.length > 1000) {
+      return res.status(400).json({ error: 'Keep the name under 120 characters and the description under 1000' });
     }
     
     if ((tips !== undefined && (!Array.isArray(tips) || tips.some(tip => typeof tip !== 'string'))) ||
@@ -362,7 +388,7 @@ app.post('/api/prompts', authMiddleware, async (req, res) => {
       label, description, style, tips,
       drills: drills?.map(({ icon, text }) => ({ icon, text })),
       links: links?.map(({ title, url, type, videoId }) => ({ title, url, type, videoId })),
-      status: 'pending', likes: 0, views: 0, submittedBy: req.user._id
+      status: visibility === 'private' ? 'private' : 'pending', likes: 0, views: 0, submittedBy: req.user._id
     });
     await prompt.save();
     res.json(prompt);
@@ -418,6 +444,99 @@ app.post('/api/prompts/:id/view', engagementLimit, async (req, res) => {
     );
     if (!prompt) return res.status(404).json({ error: 'Prompt not found' });
     res.json(prompt);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// The dancer's own prompts: private ones and those they sent for review.
+app.get('/api/me/prompts', authMiddleware, async (req, res) => {
+  try {
+    const prompts = await Prompt.find({ submittedBy: req.user._id, style: { $in: STYLES } })
+      .sort({ _id: -1 }).limit(100);
+    res.json(prompts);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Dancers can delete their own private prompts; reviewed ones belong to the site.
+app.delete('/api/me/prompts/:id', authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ error: 'Prompt not found' });
+    const deleted = await Prompt.findOneAndDelete({ _id: req.params.id, submittedBy: req.user._id, status: 'private' });
+    if (!deleted) return res.status(404).json({ error: 'Prompt not found' });
+    res.json({ message: 'Prompt deleted' });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// 🎬 GET INSPIRED VIDEOS
+// ═══════════════════════════════════════════════════════════
+/**
+ * Title and channel for a YouTube video, from YouTube's public oEmbed
+ * endpoint (no API key). Returns null when YouTube has no embeddable video
+ * for that id. Kept on app.locals so tests can replace the network call.
+ */
+async function fetchYouTubeDetails(videoId) {
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const response = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl)}`, {
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  if (typeof data?.title !== 'string' || !data.title.trim()) return null;
+  return { title: data.title.trim().slice(0, 300), author: typeof data.author_name === 'string' ? data.author_name.slice(0, 200) : '' };
+}
+app.locals.youtubeDetails = fetchYouTubeDetails;
+
+app.get('/api/videos', searchLimit, async (req, res) => {
+  try {
+    const { style } = req.query;
+    if (style !== undefined && !STYLES.includes(style)) {
+      return res.status(400).json({ error: `Unknown style. Expected one of: ${STYLES.join(', ')}` });
+    }
+    const videos = await InspirationVideo.find({ style: style ?? { $in: STYLES } })
+      .select('videoId title author style createdAt').sort({ createdAt: -1 }).limit(100);
+    res.json(videos);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/videos', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { url, style } = req.body ?? {};
+    if (!STYLES.includes(style)) {
+      return res.status(400).json({ error: `Pick a style: ${STYLES.join(', ')}` });
+    }
+    const videoId = extractYouTubeId(typeof url === 'string' ? url.trim() : url);
+    if (!videoId) return res.status(400).json({ error: 'Paste a YouTube video link (youtube.com/watch, youtu.be or Shorts)' });
+    if (await InspirationVideo.exists({ videoId })) {
+      return res.status(409).json({ error: 'That video is already in the list' });
+    }
+    let details;
+    try {
+      details = await req.app.locals.youtubeDetails(videoId);
+    } catch {
+      return res.status(502).json({ error: 'Couldn\'t reach YouTube. Try again in a moment.' });
+    }
+    if (!details) return res.status(400).json({ error: 'YouTube couldn\'t find that video, or it can\'t be embedded' });
+    const video = await InspirationVideo.create({ videoId, style, ...details, addedBy: req.user._id });
+    res.status(201).json(video);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.delete('/api/videos/:id', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(404).json({ error: 'Video not found' });
+    const deleted = await InspirationVideo.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Video not found' });
+    res.json({ message: 'Video removed' });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -698,7 +817,7 @@ app.get('/api/admin/prompts/all', authMiddleware, adminMiddleware, async (req, r
   try {
     const page = readPage(req, res, mongoose.isObjectIdOrHexString);
     if (!page) return;
-    const filter = page.after ? { _id: { $lt: page.after } } : {};
+    const filter = { status: { $ne: 'private' }, ...(page.after ? { _id: { $lt: page.after } } : {}) };
     const prompts = await Prompt.find(filter).populate('submittedBy', 'username').sort({ _id: -1 }).limit(page.pageSize);
     res.json(prompts);
   } catch (error) {

@@ -60,6 +60,15 @@ For the music history, hear Knuckles discuss his work and view Media Burn's Chic
 
 Browse the [House move library](/library/house) for Jack, Loose Legs, Pas de Bourrée, Shuffle and Heel Step. Each move has short how-to steps and a demonstration video.
 
+## Pioneers
+
+- **Frankie Knuckles**: DJ whose sets at the Warehouse in Chicago helped shape house music.
+- **Ron Hardy**: Chicago DJ whose sets helped shape early house music.
+- **Ejoe Wilson**: New York club dancer whose footwork shaped house dance as it is taught today.
+- **Brian "Footwork" Green**: New York club dancer and teacher known for house footwork.
+- **Marjory Smarth**: New York house and hip-hop dancer who has taught house internationally.
+- **Caleaf Sellers**: New York club dancer and teacher of house dance.
+
 ## Sources
 
 1. [Choose Chicago, house music history and venues](https://www.choosechicago.com/blog/nightlife/your-guide-to-chicago-house-music-history-venues-events-and-more/) — Chicago music and club context.

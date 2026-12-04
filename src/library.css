@@ -79,11 +79,10 @@
   padding-left: calc(10px + var(--space-3));
 }
 .style-index-link:hover { background: var(--style-color); }
-.style-index-num { font-weight: 800; font-size: var(--step--1); grid-row: span 3; align-self: start; padding-top: 0.5em; }
+.style-index-num { font-weight: 800; font-size: var(--step--1); grid-row: span 2; align-self: start; padding-top: 0.5em; }
 .style-index-link strong { font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: 0.9; }
-.style-index-tagline { font-family: var(--font-read); font-weight: 600; }
 @media (min-width: 768px) {
-  .style-index-link { grid-template-columns: 3ch minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
+  .style-index-link { grid-template-columns: 3ch minmax(0, 1fr) auto; align-items: center; }
   .style-index-num { grid-row: auto; padding: 0; }
 }
 

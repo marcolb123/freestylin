@@ -26,11 +26,15 @@ A React-based web application that helps dancers practice freestyle by providing
 ##  Features
 
 ### Core Features
--  **Random Prompt Generator** - Spin to get dance prompts like Bounce, Waves, Isolations, Levels, and more
+-  **Random Prompt Generator** - Pick a style and spin, or browse a style's full list; recently used prompts are one tap away
 -  **Practice Tips** - Detailed tips for each dance move
 -  **Video Resources** - Embedded YouTube tutorials for visual learning
 -  **Practice Drills** - Curated, specific drills to improve each movement concept
--  **Music Player** - SoundCloud mixes for House, Krump, Hip-Hop, and Popping
+-  **Music Player** - A SoundCloud mix for each style, or paste your own
+-  **Count & Tempo** - A minimised metronome with counts, "and" or 16ths
+-  **Rounds** - A round timer with rest; signed-in dancers keep before and after notes per round and save them to the journal
+-  **Get Inspired** - Battle and showcase videos by style, played inline; admins add them by pasting a YouTube link
+-  **Your Own Prompts** - Use one for this session, save it to your account, or share it for admin review
 
 
 ### New Features (Database-Driven)
@@ -50,12 +54,12 @@ A React-based web application that helps dancers practice freestyle by providing
 
 ##  Usage
 
-1. **Choose a Style** - Pick Hip-Hop, Popping, Krump, House, Waacking, Breaking or Foundation to train one style, or leave it on "All Styles"
+1. **Choose a Style** - Pick Hip-Hop, Krump, House or Waacking, or leave it on "All Styles"
 2. **Spin a Prompt** - Click " Spin Prompt" to get a random prompt from the style you selected
 3. **View Tips** - Click " Tips" to see practice suggestions
 4. **Watch Tutorials** - Click " Resources" to view tutorials for that prompt
 5. **Practice Drills** - Click " Practice Drills" to see curated exercises for that prompt
-6. **Choose Music** - Select a genre (House, Krump, Hip-Hop, Popping) to play a SoundCloud mix. Picking a matching style cues this automatically
+6. **Music** - Picking a style cues its SoundCloud mix; "Use your own" takes any SoundCloud, YouTube or Spotify link
 7. **Log the Session** - Click " Log This Session" to record it in your training journal
 
 ### Seeding prompts
@@ -64,8 +68,9 @@ A React-based web application that helps dancers practice freestyle by providing
 npm run seed
 ```
 
-Re-running is safe: existing prompts are left alone, and any that predate the
-style field get categorised as "Foundation". Pass `--yes` to skip the
+Re-running is safe: existing prompts are left alone. Seeded prompts from the
+retired styles (Breaking, Popping, Foundation) are removed; dancer submissions
+are kept but no longer served. Pass `--yes` to skip the
 confirmation prompt in a non-interactive shell (CI, scripts):
 
 ```bash
@@ -104,35 +109,20 @@ one exists.
 2. **Party Dances** - Running Man, Roger Rabbit, Cabbage Patch, the Wop
 3. **Groove & Swagger** - Weight, texture and attitude
 
-### Popping
-4. **Hits & The Fresno** - Contract and release, walked through the Fresno
-5. **Boogaloo Rolls** - Chest rolls, hip rolls, neck-o-flex
-6. **Animation & Dime Stops** - Strobing, dime stops, robot control
-
 ### Krump
-7. **The Four Elements** - Jabs, arm swings, chest pops, stomps
-8. **Buck Hops & Power** - Travelling with force, building energy in waves
-9. **Character & Labbing** - Finding your krump character deliberately
+4. **The Four Elements** - Jabs, arm swings, chest pops, stomps
+5. **Buck Hops & Power** - Travelling with force, building energy in waves
+6. **Character & Labbing** - Finding your krump character deliberately
 
 ### House
-10. **The Jack** - The pulse through the torso on the four-to-the-floor
-11. **House Footwork** - Shuffles, heel-toes, loose legs
-12. **Lofting & Floor** - Dropping in and rising without losing the pulse
+7. **The Jack** - The pulse through the torso on the four-to-the-floor
+8. **House Footwork** - Shuffles, heel-toes, loose legs
+9. **Lofting & Floor** - Dropping in and rising without losing the pulse
 
 ### Waacking
-13. **Arm Whips & Rotations** - Rotational arms from the shoulder socket
-14. **Posing & Punchlines** - Hitting the accents with shapes
-15. **Walks, Struts & Attitude** - Travelling with presence
-
-### Breaking
-16. **Toprock** - Where the round opens
-17. **Footwork & The 6-Step** - Ground footwork around your hands
-18. **Freezes & Go-Downs** - Dropping in and locking a shape
-
-### Foundation
-Cross-style fundamentals that belong to no single style: **Bounce**, **Waves**,
-**Isolations**, **Levels**, **Textures**, **Footwork**, **Musicality**,
-**Floor Work**.
+10. **Arm Whips & Rotations** - Rotational arms from the shoulder socket
+11. **Posing & Punchlines** - Hitting the accents with shapes
+12. **Walks, Struts & Attitude** - Travelling with presence
 
 Each prompt includes:
 -  A style tag
@@ -143,18 +133,17 @@ Each prompt includes:
 
 ##  Music Genres
 
-- **House** - Afro Tribal House Mix
-- **Krump** - High-energy Krump Mix
-- **Hip-Hop** - Old School Hip-Hop Mix
-- **Popping** - Funky Popping Mix
+- **Hip-Hop** - Hip-Hop Battle Mix: Final Round Energy Vol. 6 (TheSmallGmG)
+- **Krump** - DJ Paust: Amp Up 2K26 Krump
+- **House** - SonSuma's House Dance Battle & Trainings Mix Vol. 8
+- **Waacking** - Waacking mixtape (yessyaa)
 
 ##  Database Schema
 
 ### Prompt Schema
 ```javascript
 {
-  style: String,           // 'Hip-Hop' | 'Popping' | 'Krump' | 'House'
-                           // | 'Waacking' | 'Breaking' | 'Foundation'
+  style: String,           // 'Hip-Hop' | 'Krump' | 'House' | 'Waacking'
   label: String,           // e.g., "Bounce", "Waves"
   description: String,     // Brief description
   tips: [String],          // Array of practice tips
@@ -167,7 +156,7 @@ Each prompt includes:
     url: String            // YouTube/resource URL
   }],
   submittedBy: ObjectId,   // User who submitted
-  status: String,          // 'pending', 'approved', 'rejected'
+  status: String,          // 'private' (own account only), 'pending', 'approved', 'rejected'
   likes: Number,           // Like count
   views: Number,           // View count
   createdAt: Date
@@ -207,14 +196,19 @@ A unique index on `(user, date)` enforces one entry per dancer per day.
 
 ### Public Endpoints
 - `GET /api/prompts` - Get all approved prompts
-- `GET /api/prompts?style=Breaking` - Get approved prompts for one style
+- `GET /api/prompts?style=Krump` - Get approved prompts for one style
+- `GET /api/videos?style=House` - Get inspired videos, optionally for one style
 - `GET /api/styles` - List the valid style names
 - `GET /api/prompts?status=pending` - Get prompts by status (admin token required)
 - `POST /api/auth/register` - Register new user
 - `POST /api/auth/login` - Login user
 
 ### Protected Endpoints (Requires JWT)
-- `POST /api/prompts` - Submit new prompt
+- `POST /api/prompts` - Submit a prompt; `visibility: "private"` saves it to your account, `"review"` (default) sends it for review
+- `GET /api/me/prompts` - Your own saved and submitted prompts
+- `DELETE /api/me/prompts/:id` - Delete one of your private prompts
+- `POST /api/videos` - Add a video by YouTube link and style (admin); the title comes from YouTube's oEmbed
+- `DELETE /api/videos/:id` - Remove a video (admin)
 - `PUT /api/prompts/:id` - Update prompt status
 - `DELETE /api/prompts/:id` - Delete prompt
 - `POST /api/users/:userId/favorites/:promptId` - Add to favorites

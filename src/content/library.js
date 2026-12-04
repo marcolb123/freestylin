@@ -8,7 +8,7 @@ import { lessons } from './lessons';
 // prompts remain in MongoDB; neither a seed nor a migration is needed here.
 // Moves follow the order of lessons.js; each gains its how-to steps and the
 // confirmed demonstration video, which replaces the older candidate link.
-export const libraryStyles = [waacking, hiphop, house, krump].map(style => {
+export const libraryStyles = [hiphop, krump, house, waacking].map(style => {
     const styleLessons = lessons[style.id] || {};
     const order = Object.keys(styleLessons);
     const rank = move => (order.includes(move.id) ? order.indexOf(move.id) : order.length);

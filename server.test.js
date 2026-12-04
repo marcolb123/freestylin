@@ -112,3 +112,65 @@ describe('journal and authentication validation', () => {
     expect(save).not.toHaveBeenCalled();
   });
 });
+
+describe('own prompts', () => {
+  it('keeps a private prompt out of the review queue', async () => {
+    vi.spyOn(Prompt.prototype, 'save').mockImplementation(async function () {
+      await this.validate();
+      return this;
+    });
+    const response = await request('/api/prompts', {
+      body: { label: 'Slow jack', description: 'Jack at half time', style: 'House', visibility: 'private' }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: 'private', style: 'House', submittedBy: userId.toString() });
+  });
+
+  it('rejects an unknown visibility', async () => {
+    const response = await request('/api/prompts', {
+      body: { label: 'Slow jack', description: 'Jack at half time', visibility: 'public' }
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it('serves only current styles in the public list', async () => {
+    const query = { sort: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), populate: vi.fn().mockResolvedValue([]) };
+    const find = vi.spyOn(Prompt, 'find').mockReturnValue(query);
+    const response = await request('/api/prompts', { authenticated: false });
+    expect(response.status).toBe(200);
+    expect(find.mock.calls[0][0]).toEqual({ status: 'approved', style: { $in: ['Hip-Hop', 'Krump', 'House', 'Waacking'] } });
+  });
+});
+
+describe('get inspired videos', () => {
+  const { InspirationVideo } = mongoose.models;
+
+  it('reserves adding videos for administrators', async () => {
+    const response = await request('/api/videos', { body: { url: 'https://youtu.be/AG74EpfwVuE', style: 'Waacking' } });
+    expect(response.status).toBe(403);
+  });
+
+  it('stores the title YouTube reports for a pasted link', async () => {
+    User.findById.mockResolvedValue({ _id: userId, isAdmin: true });
+    vi.spyOn(InspirationVideo, 'exists').mockResolvedValue(null);
+    const create = vi.spyOn(InspirationVideo, 'create').mockImplementation(async doc => doc);
+    const original = app.locals.youtubeDetails;
+    app.locals.youtubeDetails = vi.fn().mockResolvedValue({ title: 'Final battle', author: 'Jam channel' });
+    try {
+      const response = await request('/api/videos', {
+        body: { url: 'https://www.youtube.com/watch?v=AG74EpfwVuE&t=30s', style: 'Waacking' }
+      });
+      expect(response.status).toBe(201);
+      expect(app.locals.youtubeDetails).toHaveBeenCalledWith('AG74EpfwVuE');
+      expect(create.mock.calls[0][0]).toMatchObject({ videoId: 'AG74EpfwVuE', style: 'Waacking', title: 'Final battle', author: 'Jam channel' });
+    } finally {
+      app.locals.youtubeDetails = original;
+    }
+  });
+
+  it('rejects links that are not YouTube videos', async () => {
+    User.findById.mockResolvedValue({ _id: userId, isAdmin: true });
+    const response = await request('/api/videos', { body: { url: 'https://example.com/watch?v=AG74EpfwVuE', style: 'House' } });
+    expect(response.status).toBe(400);
+  });
+});
