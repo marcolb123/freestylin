@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Clapperboard } from 'lucide-react';
+import { Play, Clapperboard, Minimize2 } from 'lucide-react';
 import { apiFetch } from '../api';
 import { useAuth } from '../auth-context';
 import { STYLE_META } from '../../styles.js';
 import { thumbnailUrl } from '../youtube';
 
 /**
- * "Get inspired": battle and showcase clips, filtered by style. A thumbnail
- * becomes the player in place when tapped, so nothing leaves the page.
+ * "Get inspired": battle and showcase clips, filtered by style. A tapped
+ * thumbnail expands to the full width of the grid and plays in place, so
+ * nothing leaves the page.
  */
 export default function InspirationGrid({ style }) {
     const { user } = useAuth();
@@ -29,6 +30,13 @@ export default function InspirationGrid({ style }) {
             .catch(() => { if (!controller.signal.aborted) setStatus('error'); });
         return () => controller.abort();
     }, [filter]);
+
+    // Bring the expanded player fully into view.
+    useEffect(() => {
+        if (!playing) return;
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById(`inspiration-${playing}`)?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }, [playing]);
 
     return (
         <section className="inspiration" aria-labelledby="inspiration-title">
@@ -54,7 +62,7 @@ export default function InspirationGrid({ style }) {
             {status === 'ready' && videos.length > 0 && (
                 <ul className="inspiration-grid">
                     {videos.map(video => (
-                        <li key={video._id} className="inspiration-item">
+                        <li key={video._id} id={`inspiration-${video._id}`} className={`inspiration-item ${playing === video._id ? 'is-playing' : ''}`}>
                             {playing === video._id ? (
                                 <div className="video-embed">
                                     <iframe
@@ -70,7 +78,14 @@ export default function InspirationGrid({ style }) {
                                     <span className="inspiration-play" aria-hidden="true"><Play size={22} fill="currentColor" /></span>
                                 </button>
                             )}
-                            <p className="inspiration-title">{video.title}</p>
+                            <div className="inspiration-caption">
+                                <p className="inspiration-title">{video.title}</p>
+                                {playing === video._id && (
+                                    <button type="button" className="btn btn-secondary" onClick={() => setPlaying(null)}>
+                                        <Minimize2 size={18} aria-hidden="true" /> Close video
+                                    </button>
+                                )}
+                            </div>
                             <p className="inspiration-meta">
                                 <span className="style-dot" aria-hidden="true" style={{ '--style-color': STYLE_META.find(s => s.name === video.style)?.color }} />
                                 {video.style}{video.author ? ` · ${video.author}` : ''}
