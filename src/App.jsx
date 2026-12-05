@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Routes, Route, Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./App.css";
 import { apiFetch, fetchPages } from "./api";
@@ -775,17 +775,23 @@ function PromptCard() {
     const [error, setError] = useState(null);
     const [selectedStyle, setSelectedStyle] = useState(() => {
         const requested = searchParams.get('style');
-        return STYLES.includes(requested) ? requested : null;
+        return STYLES.includes(requested) ? requested : STYLES[0];
     });
     const [browseOpen, setBrowseOpen] = useState(false);
-    const [browseStyle, setBrowseStyle] = useState(() => selectedStyle || STYLES[0]);
+    const [browseStyle, setBrowseStyle] = useState(selectedStyle);
     const [ownOpen, setOwnOpen] = useState(false);
     const [ownState, setOwnState] = useState({ status: 'idle', message: '' });
 
     const visiblePrompts = useMemo(
-        () => selectedStyle ? prompts.filter(p => p.style === selectedStyle) : prompts,
+        () => prompts.filter(p => p.style === selectedStyle),
         [prompts, selectedStyle]
     );
+
+    // A style is always selected, so start the metronome at its tempo.
+    const startStyle = useRef(selectedStyle);
+    useEffect(() => {
+        setBpm(styleTempo(startStyle.current).default);
+    }, [setBpm]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -833,12 +839,10 @@ function PromptCard() {
 
     const chooseStyle = (style) => {
         setSelectedStyle(style);
-        if (style) {
-            setBrowseStyle(style);
-            // Seed the metronome at a tempo the style is danced at. Still adjustable.
-            setBpm(styleTempo(style).default);
-            if (current && current.style !== style) setCurrent(null);
-        }
+        setBrowseStyle(style);
+        // Seed the metronome at a tempo the style is danced at. Still adjustable.
+        setBpm(styleTempo(style).default);
+        if (current && current.style !== style) setCurrent(null);
     };
 
     function spinPrompt() {
@@ -967,9 +971,6 @@ function PromptCard() {
         <div className="style-filter" role="group" aria-labelledby="style-filter-title">
             <h2 id="style-filter-title" className="kicker">Choose your style</h2>
             <div className="genre-chips">
-                <button type="button" className={`genre-chip ${selectedStyle === null ? 'active' : ''}`} onClick={() => chooseStyle(null)} aria-pressed={selectedStyle === null} style={{ '--chip-color': 'var(--signal)' }}>
-                    All styles
-                </button>
                 {STYLE_META.map(style => {
                     const active = selectedStyle === style.name;
                     return (
@@ -1009,7 +1010,7 @@ function PromptCard() {
         );
     } else if (!current) {
         card = (
-            <article className="prompt-card prompt-card-blank" aria-labelledby="prompt-title" style={selectedStyle ? { '--style-color': styleColor(selectedStyle) } : undefined}>
+            <article className="prompt-card prompt-card-blank" aria-labelledby="prompt-title" style={{ '--style-color': styleColor(selectedStyle) }}>
                 <p className="kicker">Practice prompt</p>
                 <h2 id="prompt-title" className="display prompt-title">Pick a style and spin</h2>
                 {styleFilter}
@@ -1173,14 +1174,14 @@ function PromptCard() {
                 </button>
                 <PracticePanel />
                 <RoundTimer prompt={current} />
-                <MusicPanel style={selectedStyle || current?.style || null} />
+                <MusicPanel style={selectedStyle} />
             </aside>
 
             <div className="practice-inspire">
                 <InspirationGrid style={selectedStyle} />
             </div>
 
-            <OwnPromptDialog open={ownOpen} onClose={() => setOwnOpen(false)} onUse={applyOwnPrompt} defaultStyle={selectedStyle || current?.style} />
+            <OwnPromptDialog open={ownOpen} onClose={() => setOwnOpen(false)} onUse={applyOwnPrompt} defaultStyle={selectedStyle} />
         </div>
     );
 }
