@@ -54,7 +54,7 @@ A React-based web application that helps dancers practice freestyle by providing
 
 ##  Usage
 
-1. **Choose a Style** - Pick Hip-Hop, Krump, House or Waacking, or leave it on "All Styles"
+1. **Choose a Style** - Pick Hip-Hop, Krump, House or Waacking (Hip-Hop is selected to start)
 2. **Spin a Prompt** - Click " Spin Prompt" to get a random prompt from the style you selected
 3. **View Tips** - Click " Tips" to see practice suggestions
 4. **Watch Tutorials** - Click " Resources" to view tutorials for that prompt
@@ -100,9 +100,8 @@ freestyle-prompt/
 ##  Dance Prompts Included
 
 Prompts are grouped by street and club style. Use the **Choose Your Style**
-filter on the home page to spin within one style, or leave it on **All Styles**
-to draw from everything. Picking a style also cues the matching music mix where
-one exists.
+picker on the practice page to spin within a style. Picking a style also sets
+the metronome tempo and cues that style's music mix.
 
 ### Hip-Hop
 1. **Bounce & Rock** - The down bounce and the up rock, the engine of the style
