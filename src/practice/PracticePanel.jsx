@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Play, Square, Volume2, VolumeX, Hand, ChevronDown } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Play, Square, Volume2, VolumeX, Hand, ChevronDown, Ear, X } from 'lucide-react';
 import { usePractice } from './practice-context';
 import { MIN_BPM, MAX_BPM, SUBDIVISIONS } from './scheduler';
 import CountDisplay from './CountDisplay';
+import { useTempoListener } from './useTempoListener';
+import { styleTempo } from '../../styles.js';
 
 const SUBDIVISION_LABELS = {
     1: 'Counts',
@@ -13,14 +15,37 @@ const SUBDIVISION_LABELS = {
 /**
  * The metronome, minimised: counts, start/stop, tempo and a subdivision
  * dropdown stay visible; the slider, tap tempo and sound live behind "Tempo".
+ * "Match music" listens through the mic and sets the tempo to the music.
  */
-export default function PracticePanel() {
+export default function PracticePanel({ style }) {
     const {
         isRunning, bpm, subdivision, muted,
         toggle, setBpm, setSubdivision, setMuted, tapTempo
     } = usePractice();
     const [tapHint, setTapHint] = useState(null);
     const [open, setOpen] = useState(false);
+    const listener = useTempoListener();
+    const wasMuted = useRef(null);
+
+    // The metronome's own clicks would be heard as the beat, so silence them
+    // while listening and restore the dancer's setting afterwards.
+    const restoreSound = () => {
+        if (wasMuted.current !== null) setMuted(wasMuted.current);
+        wasMuted.current = null;
+    };
+    const matchMusic = () => {
+        wasMuted.current = muted;
+        if (isRunning) setMuted(true);
+        listener.listen({
+            range: style ? styleTempo(style) : undefined,
+            onTempo: (next) => setBpm(next)
+        }).finally(restoreSound);
+    };
+    const cancelMatch = () => {
+        listener.cancel();
+        restoreSound();
+    };
+    const listening = listener.status === 'listening';
 
     const handleTap = () => {
         const next = tapTempo();
@@ -59,6 +84,26 @@ export default function PracticePanel() {
                     Tempo <ChevronDown size={16} aria-hidden="true" className="chevron" />
                 </button>
             </div>
+
+            <div className="match-row">
+                {listening ? (
+                    <button type="button" className="btn btn-secondary active" onClick={cancelMatch}>
+                        <X size={18} aria-hidden="true" /> Stop listening
+                    </button>
+                ) : (
+                    <button type="button" className="btn btn-secondary" onClick={matchMusic}>
+                        <Ear size={18} aria-hidden="true" /> Match music
+                    </button>
+                )}
+                {listening && (
+                    <span className="match-progress" role="progressbar" aria-label="Listening to the music" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(listener.progress * 100)}>
+                        <span style={{ width: `${Math.round(listener.progress * 100)}%` }} />
+                    </span>
+                )}
+            </div>
+            <p className={`match-status ${listener.status === 'error' ? 'is-error' : ''}`} aria-live="polite">
+                {listening ? 'Listening through your microphone… keep the music playing out loud.' : listener.message}
+            </p>
 
             {open && (
                 <div id="tempo-controls" className="tempo-controls">

@@ -1172,9 +1172,9 @@ function PromptCard() {
                 <button type="button" className="btn btn-secondary btn-block own-prompt-button" onClick={() => setOwnOpen(true)}>
                     <PenLine size={18} aria-hidden="true" /> Submit your own prompt
                 </button>
-                <PracticePanel />
-                <RoundTimer prompt={current} />
                 <MusicPanel style={selectedStyle} />
+                <PracticePanel style={selectedStyle} />
+                <RoundTimer prompt={current} />
             </aside>
 
             <div className="practice-inspire">
