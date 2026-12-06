@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     DEFAULT_BPM, clampBpm, normaliseSubdivision,
-    collectDue, resyncIfBehind, bpmFromTaps
+    collectDue, resyncIfBehind, bpmFromTaps, alignToDownbeat, secondsPerTick
 } from './scheduler';
 
 /** How far ahead of the audio clock the scheduler keeps notes queued. */
@@ -68,6 +68,9 @@ export function usePracticeEngine() {
     const subRef = useRef(subdivision);
     const mutedRef = useRef(muted);
     const tapsRef = useRef([]);
+    // Time of the last click handed to the audio graph. Those can't be
+    // recalled, so a re-sync starts its new grid after it.
+    const lastScheduledRef = useRef(-Infinity);
     const runRef = useRef(null);
 
     const setBpm = useCallback((next) => {
@@ -127,6 +130,7 @@ export function usePracticeEngine() {
         for (const note of notes) {
             if (!mutedRef.current) playClick(ctx, masterRef.current, note);
             queueRef.current.push(note);
+            lastScheduledRef.current = note.time;
         }
 
         // Bounded so a backgrounded tab, where nothing drains this, cannot
@@ -165,14 +169,10 @@ export function usePracticeEngine() {
         setIsRunning(false);
     }, []);
 
-    const start = useCallback(async () => {
-        // Everything here must stay inside the user gesture that called it.
-        // iOS creates an AudioContext suspended and only a gesture can resume
-        // it — resuming from an effect leaves the engine silent on iPhone
-        // while working perfectly on desktop.
+    const ensureContext = useCallback(() => {
         if (!ctxRef.current) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return false;
+            if (!Ctx) return null;
             const ctx = new Ctx();
             const master = ctx.createGain();
             master.gain.value = 0.9;
@@ -180,6 +180,24 @@ export function usePracticeEngine() {
             ctxRef.current = ctx;
             masterRef.current = master;
         }
+        return ctxRef.current;
+    }, []);
+
+    /**
+     * Create and unlock the audio context from inside a click, without
+     * starting. "Match music" calls this so that, ten seconds later when the
+     * tempo is known, the counts can start without a fresh gesture on iOS.
+     */
+    const prime = useCallback(() => {
+        ensureContext()?.resume().catch(() => {});
+    }, [ensureContext]);
+
+    const start = useCallback(async () => {
+        // Everything here must stay inside the user gesture that called it.
+        // iOS creates an AudioContext suspended and only a gesture can resume
+        // it — resuming from an effect leaves the engine silent on iPhone
+        // while working perfectly on desktop.
+        if (!ensureContext()) return false;
 
         if (runRef.current) return false;
         const run = { running: false };
@@ -196,6 +214,7 @@ export function usePracticeEngine() {
 
         // A little runway so the first click isn't scheduled in the past.
         cursorRef.current = { nextTime: ctxRef.current.currentTime + 0.12, tick: 0 };
+        lastScheduledRef.current = -Infinity;
         queueRef.current = [];
         setDisplayTick(null);
 
@@ -203,7 +222,37 @@ export function usePracticeEngine() {
         rafRef.current = requestAnimationFrame(draw);
         setIsRunning(true);
         return true;
-    }, [draw]);
+    }, [draw, ensureContext]);
+
+    /**
+     * Put count 1 on a moment the dancer hears, starting the metronome if it
+     * isn't running. `downbeatPerf` is a performance.now() time at which a
+     * "1" is heard; the grid repeats every 8 counts from it, both ways.
+     *
+     * getOutputTimestamp says which context time is audible at which
+     * performance time, so mapping through it lines the click up with what
+     * the ear hears, output latency included.
+     */
+    const syncTo = useCallback(async ({ downbeatPerf, bpm: nextBpm }) => {
+        if (nextBpm) setBpm(nextBpm);
+        if (!runRef.current?.running) {
+            if (runRef.current) return false;   // a start is already under way
+            if (!(await start())) return false;
+        }
+        const ctx = ctxRef.current;
+        const stamp = ctx.getOutputTimestamp?.();
+        const downbeatTime = stamp && stamp.performanceTime > 0
+            ? stamp.contextTime + (downbeatPerf - stamp.performanceTime) / 1000
+            : ctx.currentTime + (downbeatPerf - performance.now()) / 1000;
+        const step = secondsPerTick(bpmRef.current, subRef.current);
+        cursorRef.current = alignToDownbeat({
+            downbeatTime,
+            bpm: bpmRef.current,
+            subdivision: subRef.current,
+            earliest: Math.max(ctx.currentTime + 0.03, lastScheduledRef.current + step * 0.5)
+        });
+        return true;
+    }, [setBpm, start]);
 
     const toggle = useCallback(() => (isRunning ? stop() : start()), [isRunning, start, stop]);
 
@@ -226,6 +275,6 @@ export function usePracticeEngine() {
 
     return {
         isRunning, bpm, subdivision, muted, displayTick,
-        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo
+        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo, prime, syncTo
     };
 }

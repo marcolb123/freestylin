@@ -13,19 +13,31 @@ function rng(seed) {
 }
 
 /** Mix drum hits into a buffer. `hits` lists [timeSeconds, kind]. */
-function render(hits, seconds, { noise = 0.01, seed = 1, sr = SR } = {}) {
+function render(hits, seconds, { noise = 0.01, seed = 1, sr = SR, pad = 0 } = {}) {
     const out = new Float32Array(Math.round(seconds * sr));
     const random = rng(seed);
-    for (let i = 0; i < out.length; i++) out[i] = noise * random();
+    for (let i = 0; i < out.length; i++) {
+        const time = i / sr;
+        // A sustained minor chord with a slow swell and slight vibrato, like a
+        // synth pad. (Perfectly locked sine tones beat against each other in
+        // an envelope that repeats exactly, which no real pad does.)
+        const wobble = (rate, depth) => depth * Math.sin(2 * Math.PI * rate * time) / (2 * Math.PI * rate);
+        const chord = pad * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.15 * time))
+            * (Math.sin(2 * Math.PI * (220 * time + wobble(4.7, 1.2)))
+                + Math.sin(2 * Math.PI * (261.6 * time + wobble(5.3, 1.5)))
+                + Math.sin(2 * Math.PI * (329.6 * time + wobble(4.1, 1.8)))) / 3;
+        out[i] = noise * random() + chord;
+    }
     for (const [t, kind] of hits) {
         const start = Math.round(t * sr);
-        const length = Math.round((kind === 'kick' ? 0.15 : kind === 'snare' ? 0.12 : kind === 'hat' ? 0.03 : 0.02) * sr);
+        const length = Math.round((kind === 'kick' ? 0.15 : kind === 'snare' ? 0.12 : kind === 'hat' ? 0.03 : kind === 'bass' ? 0.3 : 0.02) * sr);
         for (let i = 0; i < length && start + i < out.length; i++) {
             const time = i / sr;
             let v;
             if (kind === 'kick') v = Math.sin(2 * Math.PI * (55 + 60 * Math.exp(-time * 40)) * time) * Math.exp(-time * 25);
             else if (kind === 'snare') v = (0.6 * random() + 0.4 * Math.sin(2 * Math.PI * 190 * time)) * Math.exp(-time * 30);
             else if (kind === 'hat') v = 0.35 * random() * Math.exp(-time * 120);
+            else if (kind === 'bass') v = 0.6 * Math.sin(2 * Math.PI * 49 * time) * Math.min(1, time * 200) * Math.exp(-time * 6);
             else v = Math.sin(2 * Math.PI * 1000 * time) * Math.exp(-time * 200);   // click
             out[start + i] += 0.8 * v;
         }
@@ -42,6 +54,12 @@ function pattern(bpm, seconds, steps, offset = 0.13) {
     }
     return hits;
 }
+
+/** Distance between two times, ignoring whole cycles of `cycle` seconds. */
+const offBy = (a, b, cycle) => {
+    const d = (((a - b) % cycle) + cycle) % cycle;
+    return Math.min(d, cycle - d);
+};
 
 const near = (result, bpm, tolerance = 1) => {
     expect(result).not.toBeNull();
@@ -92,6 +110,36 @@ describe('estimateTempo', () => {
         const steps = [[0, 'kick'], [1, 'kick'], [2, 'kick'], [3, 'kick'], [0.5, 'hat'], [1.5, 'hat'], [2.5, 'hat'], [3.5, 'hat']];
         const result = estimateTempo(render(pattern(126, LISTEN_SECONDS, steps), LISTEN_SECONDS, { seed: 7, sr: 44100 }), 44100);
         near(result, 126, 0.5);
+    });
+
+    it('finds the beats and the 1 in a groove with bass and a chord pad', () => {
+        const bpm = 96;
+        const steps = [
+            [0, 'kick'], [0, 'bass'], [1.5, 'kick'], [2.5, 'kick'], [2.5, 'bass'],
+            [1, 'snare'], [3, 'snare'],
+            ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map(s => [s, 'hat']),
+        ];
+        const offset = 0.41;
+        const result = estimateTempo(render(pattern(bpm, LISTEN_SECONDS, steps, offset), LISTEN_SECONDS, { seed: 8, pad: 0.25 }), SR);
+        near(result, bpm, 0.5);
+        const beat = 60 / bpm;
+        expect(offBy(result.firstBeat, offset, beat)).toBeLessThan(0.025);
+        expect(offBy(result.firstDownbeat, offset, 4 * beat)).toBeLessThan(0.025);
+    });
+
+    it('places house beats precisely enough not to drift over a minute', () => {
+        const bpm = 123.5;
+        const steps = [[0, 'kick'], [1, 'kick'], [2, 'kick'], [3, 'kick'], [0.5, 'hat'], [1.5, 'hat'], [2.5, 'hat'], [3.5, 'hat'], [0, 'bass'], [2.5, 'bass']];
+        const offset = 0.27;
+        const result = estimateTempo(render(pattern(bpm, LISTEN_SECONDS, steps, offset), LISTEN_SECONDS, { seed: 9, sr: 44100, pad: 0.2 }), 44100);
+        near(result, bpm, 0.15);
+        expect(offBy(result.firstBeat, offset, 60 / bpm)).toBeLessThan(0.02);
+        // The bass on the 1 marks the bar.
+        expect(offBy(result.firstDownbeat, offset, 240 / bpm)).toBeLessThan(0.02);
+    });
+
+    it('returns null for a pad with no beat', () => {
+        expect(estimateTempo(render([], LISTEN_SECONDS, { seed: 10, pad: 0.4 }), SR)).toBeNull();
     });
 
     it('returns null for silence', () => {
