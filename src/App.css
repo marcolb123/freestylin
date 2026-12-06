@@ -119,6 +119,12 @@
 .metronome-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .metronome-row .bpm-value { font-size: 2rem; min-width: 0; margin-inline: var(--space-1); }
 .subdivision-select select { min-height: var(--tap); padding: 0.4rem 0.6rem; border: var(--border); border-radius: 0; background: var(--paper); font-weight: 700; }
+.match-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.match-progress { flex: 1 1 8rem; height: 10px; border: var(--border); background: var(--paper); }
+.match-progress > span { display: block; height: 100%; background: var(--ink); transition: width 200ms linear; }
+.match-status { font-size: var(--step--1); color: var(--ink-soft); min-height: 0; }
+.match-status:empty { display: none; }
+.match-status.is-error { color: var(--danger); border-left: 4px solid var(--danger); padding-left: var(--space-2); }
 .tempo-controls { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--rule-soft); padding-top: var(--space-3); }
 .tempo-controls input[type="range"] { width: 100%; min-height: var(--tap); accent-color: var(--ink); }
 
@@ -317,5 +323,5 @@ textarea.input, .field textarea { min-height: 6rem; resize: vertical; }
 .modal-section ul { padding-left: 1.25rem; display: grid; gap: var(--space-2); font-family: var(--font-read); }
 
 @media (prefers-reduced-motion: reduce) {
-  .count-dot, .chevron { transition: none; }
+  .count-dot, .chevron, .match-progress > span { transition: none; }
 }
