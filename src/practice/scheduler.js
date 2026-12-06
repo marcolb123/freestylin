@@ -23,9 +23,19 @@ export function normaliseSubdivision(subdivision) {
     return SUBDIVISIONS.includes(subdivision) ? subdivision : 1;
 }
 
+/**
+ * Clamp to the supported range, to a tenth of a BPM. Whole numbers are not
+ * precise enough to count along with music: a track at 123.6 played against a
+ * 124 metronome drifts almost half a beat a minute.
+ */
 export function clampBpm(bpm) {
     if (!Number.isFinite(bpm)) return DEFAULT_BPM;
-    return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm)));
+    return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm * 10) / 10));
+}
+
+/** "124" for whole tempos, "123.6" otherwise. */
+export function formatBpm(bpm) {
+    return Number.isInteger(bpm) ? String(bpm) : bpm.toFixed(1);
 }
 
 export function secondsPerBeat(bpm) {
@@ -141,5 +151,23 @@ export function bpmFromTaps(timestampsMs, { maxGapMs = 2000 } = {}) {
     if (gaps.length === 0) return null;
 
     const meanGap = gaps.reduce((sum, g) => sum + g, 0) / gaps.length;
-    return clampBpm(60000 / meanGap);
+    // Human taps aren't accurate to a tenth; a whole number reads honestly.
+    return clampBpm(Math.round(60000 / meanGap));
+}
+
+/**
+ * Where to put the cursor so count 1 lands on `downbeatTime` (and on every
+ * 8 counts from it), starting with the first tick at or after `earliest`.
+ *
+ * `downbeatTime` may be in the past or the future; the grid extends both
+ * ways. Used to start the counts on the music's "1", and by "Tap the 1".
+ */
+export function alignToDownbeat({ downbeatTime, bpm, subdivision, earliest }) {
+    const step = secondsPerTick(bpm, subdivision);
+    const cycle = ticksPerCycle(subdivision);
+    const ticksAhead = Math.ceil((earliest - downbeatTime) / step - 1e-9);
+    return {
+        nextTime: downbeatTime + ticksAhead * step,
+        tick: ((ticksAhead % cycle) + cycle) % cycle
+    };
 }

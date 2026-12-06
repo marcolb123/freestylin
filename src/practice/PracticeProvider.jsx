@@ -12,15 +12,15 @@ import { PracticeContext, PracticeBeatContext } from './practice-context';
 export default function PracticeProvider({ children }) {
     const {
         isRunning, bpm, subdivision, muted, displayTick,
-        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo
+        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo, prime, syncTo
     } = usePracticeEngine();
 
     // Deliberately excludes displayTick, so changing the beat does not
     // invalidate this value and re-render every control consumer.
     const controls = useMemo(() => ({
         isRunning, bpm, subdivision, muted,
-        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo
-    }), [isRunning, bpm, subdivision, muted, start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo]);
+        start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo, prime, syncTo
+    }), [isRunning, bpm, subdivision, muted, start, stop, toggle, setBpm, setSubdivision, setMuted, tapTempo, prime, syncTo]);
 
     return (
         <PracticeContext.Provider value={controls}>

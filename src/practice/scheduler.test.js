@@ -3,7 +3,7 @@ import {
     MIN_BPM, MAX_BPM, DEFAULT_BPM, COUNTS_PER_CYCLE,
     clampBpm, secondsPerBeat, secondsPerTick, normaliseSubdivision,
     ticksPerCycle, advanceTick, isDownbeat, isCount, countNumber,
-    collectDue, resyncIfBehind, bpmFromTaps
+    collectDue, resyncIfBehind, bpmFromTaps, alignToDownbeat, formatBpm
 } from './scheduler';
 
 describe('clampBpm', () => {
@@ -16,8 +16,10 @@ describe('clampBpm', () => {
         expect(clampBpm(9000)).toBe(MAX_BPM);
     });
 
-    it('rounds fractional tempos', () => {
-        expect(clampBpm(119.6)).toBe(120);
+    it('keeps tempos to a tenth of a BPM', () => {
+        expect(clampBpm(119.6)).toBe(119.6);
+        expect(clampBpm(119.64)).toBe(119.6);
+        expect(clampBpm(119.66)).toBe(119.7);
     });
 
     it('falls back for values that are not usable numbers', () => {
@@ -244,5 +246,47 @@ describe('bpmFromTaps', () => {
 
     it('clamps an implausibly fast tap run', () => {
         expect(bpmFromTaps([0, 10, 20, 30])).toBe(MAX_BPM);
+    });
+});
+
+describe('formatBpm', () => {
+    it('shows whole tempos without a decimal', () => {
+        expect(formatBpm(124)).toBe('124');
+        expect(formatBpm(123.6)).toBe('123.6');
+    });
+});
+
+describe('alignToDownbeat', () => {
+    it('starts on count 1 when the downbeat is exactly at the earliest time', () => {
+        expect(alignToDownbeat({ downbeatTime: 10, bpm: 120, subdivision: 1, earliest: 10 })).toEqual({ nextTime: 10, tick: 0 });
+    });
+
+    it('picks up mid-cycle on the right count when the downbeat has passed', () => {
+        // 120 BPM: a count every 0.5 s. 1.2 s after the 1, the next count is
+        // at 1.5 s, which is count 4 (tick 3).
+        const { nextTime, tick } = alignToDownbeat({ downbeatTime: 10, bpm: 120, subdivision: 1, earliest: 11.2 });
+        expect(nextTime).toBeCloseTo(11.5);
+        expect(tick).toBe(3);
+    });
+
+    it('wraps around the 8-count', () => {
+        // 4.1 s after the 1 at 120 BPM is past count 8; the next tick is the 1 again.
+        const { nextTime, tick } = alignToDownbeat({ downbeatTime: 0, bpm: 120, subdivision: 1, earliest: 3.9 });
+        expect(nextTime).toBeCloseTo(4);
+        expect(tick).toBe(0);
+    });
+
+    it('extends the grid back from a downbeat still in the future', () => {
+        // The 1 is at 12 s; at 11.1 s the next count is 11.5 s, count 8 of the previous cycle.
+        const { nextTime, tick } = alignToDownbeat({ downbeatTime: 12, bpm: 120, subdivision: 1, earliest: 11.1 });
+        expect(nextTime).toBeCloseTo(11.5);
+        expect(tick).toBe(7);
+    });
+
+    it('counts subdivisions as ticks', () => {
+        // Eighths at 120 BPM tick every 0.25 s; the first tick after 0.3 s is at 0.5 s: count 2.
+        const { nextTime, tick } = alignToDownbeat({ downbeatTime: 0, bpm: 120, subdivision: 2, earliest: 0.3 });
+        expect(nextTime).toBeCloseTo(0.5);
+        expect(tick).toBe(2);
     });
 });
