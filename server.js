@@ -19,6 +19,7 @@ dotenv.config();
 // ⚙️ SETUP: Initialize server
 // ═══════════════════════════════════════════════════════════
 const app = express();
+app.disable('x-powered-by');
 if (process.env.TRUSTED_PROXY_CIDRS) {
   app.set('trust proxy', process.env.TRUSTED_PROXY_CIDRS);
 }
@@ -120,7 +121,7 @@ const authMiddleware = async (req, res, next) => {
   if (!token) return res.status(401).json({ error: 'No token provided' });
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY);
     req.user = await User.findById(decoded.userId);
     // The token can outlive the account. Without this, req.user is null and
     // every downstream handler (adminMiddleware included) throws a 500 where
@@ -133,6 +134,9 @@ const authMiddleware = async (req, res, next) => {
   }
 };
 
+// Tokens are only ever signed with HS256; refuse anything else outright.
+const JWT_VERIFY = { algorithms: ['HS256'] };
+
 const adminMiddleware = (req, res, next) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin access required' });
   next();
@@ -143,7 +147,7 @@ const adminMiddleware = (req, res, next) => {
 // 🔑 AUTH ROUTES
 // ═══════════════════════════════════════════════════════════
 // Bounded local counters. Hosting should also apply shared limits across instances.
-function rateLimit(max) {
+function rateLimit(max, keyOf = req => req.ip) {
   const clients = new Map();
   let currentWindow;
   return (req, res, next) => {
@@ -152,7 +156,7 @@ function rateLimit(max) {
       clients.clear();
       currentWindow = window;
     }
-    const key = req.ip;
+    const key = keyOf(req);
     const count = clients.get(key) || 0;
     if (count >= max || (!count && clients.size >= 10_000)) {
       return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests. Try again shortly.' });
@@ -162,6 +166,9 @@ function rateLimit(max) {
   };
 }
 const authLimit = rateLimit(20);
+// Per account, after authMiddleware: private prompts are free storage, so cap
+// how fast one account can create them (and review submissions).
+const submitLimit = rateLimit(10, req => String(req.user._id));
 const engagementLimit = rateLimit(60);
 const searchLimit = rateLimit(120);
 
@@ -240,7 +247,7 @@ app.get('/api/prompts', searchLimit, async (req, res) => {
       const token = req.headers.authorization?.split(' ')[1];
       let requester = null;
       try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY);
         requester = await User.findById(decoded.userId);
       } catch {
         // no-op: requester stays null, falls through to 403 below
@@ -289,7 +296,7 @@ app.get('/api/prompts', searchLimit, async (req, res) => {
       const token = req.headers.authorization?.split(' ')[1];
       let requesterId = null;
       try {
-        requesterId = jwt.verify(token, process.env.JWT_SECRET).userId;
+        requesterId = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY).userId;
       } catch {
         // no-op: unauthenticated/invalid token, favorites enrichment skipped below
       }
@@ -310,11 +317,12 @@ app.get('/api/prompts', searchLimit, async (req, res) => {
     
     res.json(prompts);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
-app.post('/api/prompts', authMiddleware, async (req, res) => {
+app.post('/api/prompts', authMiddleware, submitLimit, async (req, res) => {
   try {
     const { label, description, tips, drills, links, style, visibility } = req.body ?? {};
 
@@ -340,6 +348,12 @@ app.post('/api/prompts', authMiddleware, async (req, res) => {
         (drills !== undefined && !Array.isArray(drills)) ||
         (links !== undefined && !Array.isArray(links))) {
       return res.status(400).json({ error: 'Invalid tips, drills or links' });
+    }
+    if ((tips?.length ?? 0) > 20 || tips?.some(tip => tip.length > 500) ||
+        (drills?.length ?? 0) > 20 || drills?.some(d => typeof d?.text === 'string' && d.text.length > 1000) ||
+        drills?.some(d => typeof d?.icon === 'string' && d.icon.length > 50) ||
+        (links?.length ?? 0) > 10 || links?.some(l => (typeof l?.title === 'string' && l.title.length > 200) || (typeof l?.url === 'string' && l.url.length > 2000))) {
+      return res.status(400).json({ error: 'Up to 20 tips (500 characters each), 20 drills and 10 links' });
     }
 
     // Validate drills array structure
@@ -403,7 +417,12 @@ app.put('/api/prompts/:id', authMiddleware, adminMiddleware, async (req, res) =>
     if (!['pending', 'approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Invalid moderation status' });
     }
-    const prompt = await Prompt.findByIdAndUpdate(req.params.id, { $set: { status } }, { new: true, runValidators: true });
+    // Private prompts belong to their owner and never enter moderation.
+    const prompt = await Prompt.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'private' } },
+      { $set: { status } },
+      { new: true, runValidators: true }
+    );
     if (!prompt) return res.status(404).json({ error: 'Prompt not found' });
     res.json(prompt);
   } catch (error) {
@@ -456,7 +475,8 @@ app.get('/api/me/prompts', authMiddleware, async (req, res) => {
       .sort({ _id: -1 }).limit(100);
     res.json(prompts);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
@@ -502,7 +522,8 @@ app.get('/api/videos', searchLimit, async (req, res) => {
       .select('videoId title author style createdAt').sort({ createdAt: -1 }).limit(100);
     res.json(videos);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
@@ -601,7 +622,8 @@ app.get('/api/users/:userId/favorites', authMiddleware, async (req, res) => {
     if (!user) return res.status(401).json({ error: 'Invalid token' });
     res.json(user.favoritePrompts);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
@@ -800,7 +822,8 @@ app.get('/api/admin/stats', authMiddleware, adminMiddleware, async (req, res) =>
     const stats = await readStats();
     res.json(stats);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
@@ -809,7 +832,8 @@ app.get('/api/admin/users', authMiddleware, adminMiddleware, async (req, res) =>
     const users = await User.find().select('-password');
     res.json(users);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 
@@ -821,7 +845,8 @@ app.get('/api/admin/prompts/all', authMiddleware, adminMiddleware, async (req, r
     const prompts = await Prompt.find(filter).populate('submittedBy', 'username').sort({ _id: -1 }).limit(page.pageSize);
     res.json(prompts);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 

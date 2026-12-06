@@ -174,3 +174,55 @@ describe('get inspired videos', () => {
     expect(response.status).toBe(400);
   });
 });
+
+describe('hardening', () => {
+  it('does not advertise the framework', async () => {
+    const response = await request('/api/styles', { authenticated: false });
+    expect(response.headers.get('x-powered-by')).toBeNull();
+  });
+
+  it('rejects tokens signed with another algorithm', async () => {
+    const forged = jwt.sign({ userId }, secret, { algorithm: 'HS512' });
+    const response = await fetch(`${url}/api/auth/me`, { headers: { Authorization: `Bearer ${forged}` } });
+    expect(response.status).toBe(401);
+  });
+
+  it('caps the size of submitted tip lists', async () => {
+    const save = vi.spyOn(Prompt.prototype, 'save');
+    const response = await request('/api/prompts', {
+      body: { label: 'Many tips', description: 'Too many', tips: Array.from({ length: 21 }, (_, i) => `Tip ${i}`) }
+    });
+    expect(response.status).toBe(400);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('never moderates a private prompt', async () => {
+    User.findById.mockResolvedValue({ _id: userId, isAdmin: true });
+    const update = vi.spyOn(Prompt, 'findOneAndUpdate').mockResolvedValue(null);
+    const response = await request(`/api/prompts/${promptId}`, { method: 'PUT', body: { status: 'approved' } });
+    expect(response.status).toBe(404);
+    expect(update.mock.calls[0][0]).toEqual({ _id: promptId, status: { $ne: 'private' } });
+  });
+
+  it('hides internal error details from server errors', async () => {
+    User.findById.mockResolvedValue({ _id: userId, isAdmin: true });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Prompt, 'find').mockImplementation(() => { throw new Error('connection string mongodb://secret-host'); });
+    const response = await request('/api/admin/prompts/all');
+    expect(response.status).toBe(500);
+    expect(JSON.stringify(await response.json())).not.toContain('secret-host');
+  });
+
+  it('limits how fast one account can create prompts', async () => {
+    vi.spyOn(Prompt.prototype, 'save').mockImplementation(async function () { return this; });
+    const limitedUser = new mongoose.Types.ObjectId();
+    User.findById.mockResolvedValue({ _id: limitedUser, isAdmin: false });
+    const statuses = [];
+    for (let i = 0; i < 11; i++) {
+      const response = await request('/api/prompts', { body: { label: `Idea ${i}`, description: 'Practice', visibility: 'private' } });
+      statuses.push(response.status);
+    }
+    expect(statuses.slice(0, 10).every(status => status === 200)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
+});
