@@ -1,15 +1,17 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { pageTitle } from '../content/library';
+import { useLibraryStyles } from '../content/library-store';
 
 export default function RouteScrollReset() {
     const { pathname, key, hash } = useLocation();
     const navigationType = useNavigationType();
     const positions = useRef(new Map());
     const lastPath = useRef(pathname);
+    const { styles } = useLibraryStyles();
     useEffect(() => {
-        document.title = pageTitle(pathname);
-    }, [pathname]);
+        document.title = pageTitle(pathname, styles);
+    }, [pathname, styles]);
     useEffect(() => {
         const original = window.history.scrollRestoration;
         window.history.scrollRestoration = 'manual';

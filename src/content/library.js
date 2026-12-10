@@ -29,13 +29,14 @@ export const typeLabels = {
     concept: 'Style-wide concept',
 };
 
-export function getLibraryStyle(id) {
-    return libraryStyles.find(style => style.id === id);
+export function getLibraryStyle(id, styles = libraryStyles) {
+    return styles.find(style => style.id === id);
 }
 
-export function pageTitle(pathname) {
+/** Browser-tab title for a route. Pass the edited library to name admin-added moves. */
+export function pageTitle(pathname, styles = libraryStyles) {
     const [section, styleId, moveId] = pathname.split('/').filter(Boolean);
-    const style = getLibraryStyle(styleId);
+    const style = getLibraryStyle(styleId, styles);
     const move = style?.moves.find(item => item.id === moveId);
     if (section === 'library' && move) return `${move.name} · ${style.name} | Freestylin`;
     if (section === 'library' && style) return `${style.name} move library | Freestylin`;

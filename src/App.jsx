@@ -16,6 +16,7 @@ import RoundTimer from "./practice/RoundTimer";
 import OwnPromptDialog from "./practice/OwnPromptDialog";
 import InspirationGrid from "./components/InspirationGrid";
 import VideoManager from "./components/VideoManager";
+import LibraryManager from "./components/LibraryManager";
 import { usePractice } from "./practice/practice-context";
 import HomePage from "./HomePage";
 import LibraryPage from "./LibraryPage";
@@ -508,6 +509,8 @@ function AdminDashboard() {
                 )}
 
                 <VideoManager />
+
+                <LibraryManager />
 
                 <h2 className="section-heading">Prompt management</h2>
                 <div className="genre-chips admin-filters" role="group" aria-label="Filter prompts by status">

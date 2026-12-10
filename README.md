@@ -41,7 +41,7 @@ A React-based web application that helps dancers practice freestyle by providing
 -  **MongoDB Integration** - All prompts stored in database
 -  **User Authentication** - Login/Register system
 -  **Submit Prompts** - Users can submit new prompts for review
--  **Admin Dashboard** - Manage prompts, view stats, approve/reject submissions
+-  **Admin Dashboard** - Manage prompts, view stats, approve/reject submissions, and edit the move library (rename moves, rewrite steps, swap videos, reorder, hide, or add moves)
 -  **Analytics** - Track views, likes, and user engagement
 
 ### Training Journal
@@ -197,6 +197,7 @@ A unique index on `(user, date)` enforces one entry per dancer per day.
 - `GET /api/prompts` - Get all approved prompts
 - `GET /api/prompts?style=Krump` - Get approved prompts for one style
 - `GET /api/videos?style=House` - Get inspired videos, optionally for one style
+- `GET /api/library` - Admin edits to the move library, applied over the moves in `src/content`
 - `GET /api/styles` - List the valid style names
 - `GET /api/prompts?status=pending` - Get prompts by status (admin token required)
 - `POST /api/auth/register` - Register new user
@@ -208,6 +209,9 @@ A unique index on `(user, date)` enforces one entry per dancer per day.
 - `DELETE /api/me/prompts/:id` - Delete one of your private prompts
 - `POST /api/videos` - Add a video by YouTube link and style (admin); the title comes from YouTube's oEmbed
 - `DELETE /api/videos/:id` - Remove a video (admin)
+- `PUT /api/library/:styleId/:slug` - Create or change one move: `name`, `steps`, `videoUrl` (empty for no video), `hidden`, `order` (admin)
+- `PUT /api/library/:styleId` - Save a style's move order: `{ order: [slug, ...] }` (admin)
+- `DELETE /api/library/:styleId/:slug` - Undo every edit to a move; a move an admin added is deleted (admin)
 - `PUT /api/prompts/:id` - Update prompt status
 - `DELETE /api/prompts/:id` - Delete prompt
 - `POST /api/users/:userId/favorites/:promptId` - Add to favorites

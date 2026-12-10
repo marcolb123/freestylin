@@ -8,7 +8,7 @@ import dotenv from 'dotenv';          // Load .env file
 import mongoose from 'mongoose';      // MongoDB object modeling
 import bcrypt from 'bcryptjs';        // Password hashing
 import jwt from 'jsonwebtoken';        // JSON Web Token
-import { STYLES } from './styles.js';
+import { LIBRARY_IDS, STYLES } from './styles.js';
 import { Prompt } from './prompt-model.js';
 import { extractYouTubeId } from './src/youtube.js';
 import { isWebUrl } from './src/web-url.js';
@@ -109,8 +109,29 @@ const InspirationVideoSchema = new mongoose.Schema({
 });
 InspirationVideoSchema.index({ style: 1, createdAt: -1 });
 
+// An admin's change to the move library. The moves themselves ship with the
+// site (src/content); each document here overrides one move's name, steps,
+// video, position or visibility, or adds a move of its own. Unset fields keep
+// the built-in value, so deleting a document restores the original move.
+const MOVE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const LibraryEditSchema = new mongoose.Schema({
+  styleId: { type: String, enum: LIBRARY_IDS, required: true },
+  slug: { type: String, required: true, maxlength: 60, match: MOVE_SLUG },
+  name: { type: String, maxlength: 80 },
+  steps: { type: [String], default: undefined },
+  // '' means "show no video"; unset keeps the built-in one.
+  videoId: { type: String, match: /^(?:[\w-]{11})?$/ },
+  videoTitle: { type: String, maxlength: 300 },
+  hidden: { type: Boolean },
+  order: { type: Number, min: 0, max: 999 },
+  updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  updatedAt: { type: Date }
+});
+LibraryEditSchema.index({ styleId: 1, slug: 1 }, { unique: true });
+
 const User = mongoose.model('User', UserSchema);
 const InspirationVideo = mongoose.model('InspirationVideo', InspirationVideoSchema);
+const LibraryEdit = mongoose.model('LibraryEdit', LibraryEditSchema);
 const JournalEntry = mongoose.model('JournalEntry', JournalEntrySchema);
 
 // ═══════════════════════════════════════════════════════════
@@ -560,6 +581,133 @@ app.delete('/api/videos/:id', authMiddleware, adminMiddleware, async (req, res) 
     res.json({ message: 'Video removed' });
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// 📚 MOVE LIBRARY EDITS
+// ═══════════════════════════════════════════════════════════
+const MAX_MOVE_STEPS = 12;
+const MAX_STEP_LENGTH = 500;
+const MAX_LIBRARY_MOVES = 200;
+const LIBRARY_EDIT_FIELDS = 'styleId slug name steps videoId videoTitle hidden order updatedAt -_id';
+const badSlug = slug => typeof slug !== 'string' || slug.length > 60 || !MOVE_SLUG.test(slug);
+
+app.get('/api/library', searchLimit, async (req, res) => {
+  try {
+    const edits = await LibraryEdit.find({ styleId: { $in: LIBRARY_IDS } })
+      .select(LIBRARY_EDIT_FIELDS).limit(LIBRARY_IDS.length * MAX_LIBRARY_MOVES).lean();
+    res.json(edits);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
+  }
+});
+
+// Create or change one move. Only the fields sent are changed.
+app.put('/api/library/:styleId/:slug', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { styleId, slug } = req.params;
+    if (!LIBRARY_IDS.includes(styleId)) return res.status(404).json({ error: 'Unknown style' });
+    if (badSlug(slug)) return res.status(400).json({ error: 'Move ids use lowercase letters, numbers and single dashes' });
+    const body = req.body ?? {};
+    const set = {};
+
+    if ('name' in body) {
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name || name.length > 80) return res.status(400).json({ error: 'Give the move a name of up to 80 characters' });
+      set.name = name;
+    }
+    if ('steps' in body) {
+      const steps = Array.isArray(body.steps) ? body.steps.map(step => (typeof step === 'string' ? step.trim() : '')) : [];
+      if (!steps.length || steps.length > MAX_MOVE_STEPS || steps.some(step => !step || step.length > MAX_STEP_LENGTH)) {
+        return res.status(400).json({ error: `Add 1 to ${MAX_MOVE_STEPS} steps, each up to ${MAX_STEP_LENGTH} characters` });
+      }
+      set.steps = steps;
+    }
+    if ('hidden' in body) {
+      if (typeof body.hidden !== 'boolean') return res.status(400).json({ error: 'hidden must be true or false' });
+      set.hidden = body.hidden;
+    }
+    if ('order' in body) {
+      if (!Number.isInteger(body.order) || body.order < 0 || body.order > 999) return res.status(400).json({ error: 'order must be a whole number from 0 to 999' });
+      set.order = body.order;
+    }
+    if ('videoUrl' in body) {
+      const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : body.videoUrl;
+      if (videoUrl === null || videoUrl === '') {
+        set.videoId = '';
+        set.videoTitle = '';
+      } else {
+        const videoId = extractYouTubeId(videoUrl);
+        if (!videoId) return res.status(400).json({ error: 'Paste a YouTube video link (youtube.com/watch, youtu.be or Shorts)' });
+        const current = await LibraryEdit.findOne({ styleId, slug }).select('videoId videoTitle').lean();
+        if (current?.videoId === videoId && current.videoTitle) {
+          set.videoId = videoId;
+        } else {
+          let details;
+          try {
+            details = await req.app.locals.youtubeDetails(videoId);
+          } catch {
+            return res.status(502).json({ error: 'Couldn\'t reach YouTube. Try again in a moment.' });
+          }
+          if (!details) return res.status(400).json({ error: 'YouTube couldn\'t find that video, or it can\'t be embedded' });
+          set.videoId = videoId;
+          set.videoTitle = details.title;
+        }
+      }
+    }
+    if (!Object.keys(set).length) return res.status(400).json({ error: 'Nothing to change' });
+
+    const edit = await LibraryEdit.findOneAndUpdate(
+      { styleId, slug },
+      { $set: { ...set, updatedBy: req.user._id, updatedAt: new Date() } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    ).select(LIBRARY_EDIT_FIELDS).lean();
+    res.json(edit);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
+  }
+});
+
+// Set the running order of a style's moves: { order: [slug, slug, ...] }.
+app.put('/api/library/:styleId', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { styleId } = req.params;
+    if (!LIBRARY_IDS.includes(styleId)) return res.status(404).json({ error: 'Unknown style' });
+    const order = req.body?.order;
+    if (!Array.isArray(order) || !order.length || order.length > MAX_LIBRARY_MOVES
+      || order.some(badSlug) || new Set(order).size !== order.length) {
+      return res.status(400).json({ error: 'Send the move ids in their new order' });
+    }
+    const updatedAt = new Date();
+    await LibraryEdit.bulkWrite(order.map((slug, index) => ({
+      updateOne: {
+        filter: { styleId, slug },
+        update: { $set: { order: index, updatedBy: req.user._id, updatedAt } },
+        upsert: true
+      }
+    })));
+    res.json({ message: 'Order saved' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
+  }
+});
+
+// Drop every change to one move: a built-in move returns to its original
+// version, and a move an admin added disappears.
+app.delete('/api/library/:styleId/:slug', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { styleId, slug } = req.params;
+    if (!LIBRARY_IDS.includes(styleId) || badSlug(slug)) return res.status(404).json({ error: 'Move not found' });
+    const { deletedCount } = await LibraryEdit.deleteOne({ styleId, slug });
+    if (!deletedCount) return res.status(404).json({ error: 'That move has no changes to undo' });
+    res.json({ message: 'Move restored' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong on our side. Try again.' });
   }
 });
 

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import SourceMarkdown from '../components/SourceMarkdown';
 import { filterMoves, libraryStyles, pageTitle } from './library';
+import { loadLibraryEdits } from './library-store';
 
 function pageAt(path) {
     vi.stubGlobal('navigator', { onLine: true });
@@ -101,7 +102,15 @@ describe('welcome and style → movement → detail routes', () => {
         });
     }
 
-    it('handles missing lessons without showing unrelated content', () => {
+    it('says a move is loading until the admin edits arrive', () => {
+        expect(pageAt('/library/house/not-a-move')).toContain('Loading the move');
+    });
+
+    it('handles missing lessons without showing unrelated content', async () => {
+        // With the API unreachable, the built-in library is the whole library.
+        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+        await loadLibraryEdits();
+        vi.unstubAllGlobals();
         expect(pageAt('/library/house/not-a-move')).toContain('That lesson isn’t here');
         expect(pageAt('/library/not-a-style')).toContain('That lesson isn’t here');
     });
