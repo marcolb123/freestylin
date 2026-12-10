@@ -167,7 +167,7 @@ export default function PracticePanel({ style }) {
                             {muted ? ' Silent' : ' Sound'}
                         </button>
                     </div>
-                    {muted && <p className="practice-note">Silent mode: the counts still run, for a loud room.</p>}
+                    {muted && <p className="practice-note">Silent: the counts show without clicks. Switch on Sound to hear them.</p>}
                 </div>
             )}
         </section>

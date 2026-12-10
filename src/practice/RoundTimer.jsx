@@ -5,7 +5,6 @@ import { apiFetch } from '../api';
 import { useAuth } from '../auth-context';
 
 const ROUND_OPTIONS = [30, 45, 60, 90, 120];
-const REST_OPTIONS = [0, 15, 30, 60];
 const MAX_ROUNDS = 10;
 
 const formatTime = (ms) => {
@@ -47,7 +46,8 @@ function useBeep() {
 const emptyNotes = (count) => Array.from({ length: count }, () => ({ before: '', after: '' }));
 
 /**
- * Timer for freestyle rounds, with optional rest between them. Signed-in
+ * Timer for freestyle rounds. Each round starts only when the dancer presses
+ * Start, so they can take as long as they need between rounds. Signed-in
  * dancers get a before/after note for each round and can save them to today's
  * journal entry.
  */
@@ -55,9 +55,8 @@ export default function RoundTimer({ prompt }) {
     const { user } = useAuth();
     const { prime, beep } = useBeep();
     const [roundSeconds, setRoundSeconds] = useState(60);
-    const [restSeconds, setRestSeconds] = useState(15);
     const [rounds, setRounds] = useState(3);
-    // phase: idle | round | rest | done
+    // phase: idle | round | ready (waiting to start the next round) | done
     const [state, setState] = useState({ phase: 'idle', round: 1, remaining: 60000, running: false });
     const [notes, setNotes] = useState(() => emptyNotes(3));
     const [saveState, setSaveState] = useState({ status: 'idle', message: '' });
@@ -82,31 +81,28 @@ export default function RoundTimer({ prompt }) {
             let next;
             if (remaining > 0) {
                 next = { ...s, remaining };
-            } else if (s.phase === 'round' && s.round >= rounds) {
+            } else if (s.round >= rounds) {
                 beep(true);
                 next = { phase: 'done', round: s.round, remaining: 0, running: false };
-            } else if (s.phase === 'round' && restSeconds > 0) {
-                beep();
-                endsAt.current = Date.now() + restSeconds * 1000;
-                next = { ...s, phase: 'rest', remaining: restSeconds * 1000 };
             } else {
-                beep(true);
-                endsAt.current = Date.now() + roundSeconds * 1000;
-                next = { ...s, phase: 'round', round: s.round + 1, remaining: roundSeconds * 1000 };
+                // Stop here: the next round waits for the dancer to press Start.
+                beep();
+                next = { phase: 'ready', round: s.round + 1, remaining: roundSeconds * 1000, running: false };
             }
             stateRef.current = next;
             setState(next);
         }, 200);
         return () => clearInterval(id);
-    }, [state.running, rounds, restSeconds, roundSeconds, beep]);
+    }, [state.running, rounds, roundSeconds, beep]);
 
     const start = () => {
         prime();
-        if (state.phase === 'idle' || state.phase === 'done') {
+        if (state.phase === 'idle' || state.phase === 'done' || state.phase === 'ready') {
+            const round = state.phase === 'ready' ? state.round : 1;
             beep(true);
             endsAt.current = Date.now() + roundSeconds * 1000;
-            setState({ phase: 'round', round: 1, remaining: roundSeconds * 1000, running: true });
-            setSaveState({ status: 'idle', message: '' });
+            setState({ phase: 'round', round, remaining: roundSeconds * 1000, running: true });
+            if (round === 1) setSaveState({ status: 'idle', message: '' });
             return;
         }
         endsAt.current = Date.now() + state.remaining;
@@ -159,9 +155,12 @@ export default function RoundTimer({ prompt }) {
 
     const activeIndex = state.phase === 'idle' ? 0 : Math.min(state.round, rounds) - 1;
     const phaseLabel = state.phase === 'idle' ? `${rounds} round${rounds === 1 ? '' : 's'} ready`
-        : state.phase === 'rest' ? `Rest · next is round ${state.round + 1}`
+        : state.phase === 'ready' ? `Round ${state.round - 1} done · round ${state.round} of ${rounds} next`
         : state.phase === 'done' ? 'All rounds done'
         : `Round ${state.round} of ${rounds}`;
+    const startLabel = state.phase === 'idle' || state.phase === 'done' ? 'Start rounds'
+        : state.phase === 'ready' ? `Start round ${state.round}`
+        : 'Resume';
 
     return (
         <section className="rail-box round-timer" aria-labelledby="timer-title">
@@ -175,7 +174,7 @@ export default function RoundTimer({ prompt }) {
             <div className="timer-actions">
                 {state.running
                     ? <button type="button" className="btn btn-primary" onClick={pause}><Pause size={18} aria-hidden="true" /> Pause</button>
-                    : <button type="button" className="btn btn-primary" onClick={start}><Play size={18} aria-hidden="true" /> {state.phase === 'idle' || state.phase === 'done' ? 'Start rounds' : 'Resume'}</button>}
+                    : <button type="button" className="btn btn-primary" onClick={start}><Play size={18} aria-hidden="true" /> {startLabel}</button>}
                 <button type="button" className="btn btn-secondary" onClick={reset} disabled={state.phase === 'idle'}><RotateCcw size={18} aria-hidden="true" /> Reset</button>
             </div>
 
@@ -183,11 +182,6 @@ export default function RoundTimer({ prompt }) {
                 <label className="field">Round
                     <select value={roundSeconds} onChange={e => setRoundSeconds(Number(e.target.value))} disabled={state.phase !== 'idle'}>
                         {ROUND_OPTIONS.map(s => <option key={s} value={s}>{secondsLabel(s)}</option>)}
-                    </select>
-                </label>
-                <label className="field">Rest
-                    <select value={restSeconds} onChange={e => setRestSeconds(Number(e.target.value))} disabled={state.phase !== 'idle'}>
-                        {REST_OPTIONS.map(s => <option key={s} value={s}>{s ? secondsLabel(s) : 'None'}</option>)}
                     </select>
                 </label>
                 <label className="field">Rounds

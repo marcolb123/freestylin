@@ -131,13 +131,13 @@
 
 .timer-face { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; border: var(--border); padding: var(--space-3) var(--space-4); background: var(--paper); }
 .timer-face.phase-round { background: var(--signal); }
-.timer-face.phase-rest { background: var(--paper-deep); }
+.timer-face.phase-ready { background: var(--paper-deep); }
 .timer-face.phase-done { background: var(--ink); color: var(--paper-light); }
 .timer-phase { font-weight: 700; font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; }
 .timer-clock { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: clamp(3rem, 12vw, 4.25rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
 .timer-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .timer-actions .btn { flex: 1 1 auto; }
-.timer-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.timer-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .round-notes { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--rule-soft); padding-top: var(--space-3); }
 .round-notes-list { list-style: none; display: flex; flex-direction: column; border-top: var(--border); }
 .round-notes-list li { border-bottom: 1px solid var(--rule-soft); }

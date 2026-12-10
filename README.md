@@ -32,7 +32,7 @@ A React-based web application that helps dancers practice freestyle by providing
 -  **Practice Drills** - Curated, specific drills to improve each movement concept
 -  **Music Player** - A SoundCloud mix for each style, or paste your own
 -  **Count & Tempo** - A minimised metronome with counts, "and" or 16ths
--  **Rounds** - A round timer with rest; signed-in dancers keep before and after notes per round and save them to the journal
+-  **Rounds** - A round timer where each round starts when you press Start (the metronome starts silent); signed-in dancers keep before and after notes per round and save them to the journal
 -  **Get Inspired** - Battle and showcase videos by style, played inline; admins add them by pasting a YouTube link
 -  **Your Own Prompts** - Use one for this session, save it to your account, or share it for admin review
 
