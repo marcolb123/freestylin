@@ -51,7 +51,8 @@ export function usePracticeEngine() {
     const [isRunning, setIsRunning] = useState(false);
     const [bpm, setBpmState] = useState(DEFAULT_BPM);
     const [subdivision, setSubdivisionState] = useState(1);
-    const [muted, setMutedState] = useState(false);
+    // Silent by default: most dancers count along with music already playing.
+    const [muted, setMutedState] = useState(true);
     const [displayTick, setDisplayTick] = useState(null);
 
     const ctxRef = useRef(null);
