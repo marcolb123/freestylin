@@ -6,7 +6,7 @@ import SiteFooter from './components/SiteFooter';
 import SourceMarkdown from './components/SourceMarkdown';
 import { markdownOutline } from './content/markdown-outline';
 import YouTubeEmbed from './components/YouTubeEmbed';
-import { getLibraryStyle, libraryStyles } from './content/library';
+import { useLibraryStyles } from './content/library-store';
 import { styleColor } from '../styles';
 import waackingHistory from '../Waacking.md?raw';
 import hiphopHistory from '../HipHop.md?raw';
@@ -38,8 +38,8 @@ function MoveDetail({ style, move }) {
     );
 }
 
-function StyleIndex({ history }) {
-    return <ol className="style-index">{libraryStyles.map((style, i) => <li key={style.id} style={{ '--style-color': styleColor(style.name) }}>
+function StyleIndex({ history, styles }) {
+    return <ol className="style-index">{styles.map((style, i) => <li key={style.id} style={{ '--style-color': styleColor(style.name) }}>
         <Link to={`/${history ? 'history' : 'library'}/${style.id}`} className="style-index-link">
             <span className="style-index-num" aria-hidden="true">{pad(i + 1)}</span>
             <strong className="display">{style.name}</strong>
@@ -48,24 +48,27 @@ function StyleIndex({ history }) {
     </li>)}</ol>;
 }
 
-function StyleDirectory({ history }) {
+function StyleDirectory({ history, styles }) {
     return <section className="guide-intro" aria-labelledby="directory-title">
         <p className="kicker">{history ? 'Know the roots' : 'Choose a style'}</p>
         <h1 id="directory-title" className="display page-title">{history ? 'History & culture' : 'Move library'}</h1>
         <p className="standfirst">{history ? 'Read the stories, communities and music behind each dance.' : 'Pick a style, then learn its moves step by step.'}</p>
-        <StyleIndex history={history} />
+        <StyleIndex history={history} styles={styles} />
     </section>;
 }
 
 export default function LibraryPage({ history = false }) {
     const { styleId, moveId } = useParams();
     const navigate = useNavigate();
-    const style = getLibraryStyle(styleId);
+    const { styles: libraryStyles, ready } = useLibraryStyles();
+    const style = libraryStyles.find(item => item.id === styleId);
     const move = style?.moves.find(item => item.id === moveId);
+    // A move an admin added only exists once the edits have loaded.
+    const waiting = !ready && style && moveId && !move;
 
     return <div className="site-shell" style={style ? { '--style-color': styleColor(style.name) } : undefined}><SiteHeader />
         <main className={`site-main guide ${move ? 'has-move' : ''}`} id="main-content" tabIndex={-1}>
-            {(!styleId && !moveId) ? <StyleDirectory history={history} /> : !style || (moveId && !move) ? <section className="guide-intro"><h1 className="display page-title">That lesson isn’t here</h1><p className="standfirst">Choose a style to find its movements and history.</p><Link to="/library" className="btn btn-primary">Browse styles</Link></section> : <>
+            {(!styleId && !moveId) ? <StyleDirectory history={history} styles={libraryStyles} /> : waiting ? <p className="meta guide-loading" role="status">Loading the move…</p> : !style || (moveId && !move) ? <section className="guide-intro"><h1 className="display page-title">That lesson isn’t here</h1><p className="standfirst">Choose a style to find its movements and history.</p><Link to="/library" className="btn btn-primary">Browse styles</Link></section> : <>
                 <div className="guide-bar" aria-label="Style and section navigation" role="group">
                     <nav className="style-tabs" aria-label="Dance style">{libraryStyles.map(item => <Link to={`/${history ? 'history' : 'library'}/${item.id}`} key={item.id} className={`style-tab ${item.id === styleId ? 'active' : ''}`} style={{ '--tab-color': styleColor(item.name) }} aria-current={item.id === styleId ? 'page' : undefined}>{item.name}</Link>)}</nav>
                     <nav className="section-tabs" aria-label={`${style.name} sections`}>

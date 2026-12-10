@@ -175,6 +175,90 @@ describe('get inspired videos', () => {
   });
 });
 
+describe('move library edits', () => {
+  const { LibraryEdit } = mongoose.models;
+  const asAdmin = () => User.findById.mockResolvedValue({ _id: userId, isAdmin: true });
+  const chain = value => ({ select: () => ({ lean: async () => value }) });
+
+  it('serves the saved edits to everyone', async () => {
+    vi.spyOn(LibraryEdit, 'find').mockReturnValue({ select: () => ({ limit: () => ({ lean: async () => [{ styleId: 'house', slug: 'jack', name: 'The Jack' }] }) }) });
+    const response = await request('/api/library', { authenticated: false });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([{ styleId: 'house', slug: 'jack', name: 'The Jack' }]);
+  });
+
+  it('reserves editing for administrators', async () => {
+    const update = vi.spyOn(LibraryEdit, 'findOneAndUpdate');
+    const response = await request('/api/library/house/jack', { method: 'PUT', body: { name: 'Hacked' } });
+    expect(response.status).toBe(403);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('saves only the fields sent, trimmed', async () => {
+    asAdmin();
+    const update = vi.spyOn(LibraryEdit, 'findOneAndUpdate').mockReturnValue(chain({ styleId: 'house', slug: 'jack', name: 'The Jack' }));
+    const response = await request('/api/library/house/jack', { method: 'PUT', body: { name: ' The Jack ', steps: [' Bend ', 'Rise'] } });
+    expect(response.status).toBe(200);
+    const [filter, change, options] = update.mock.calls[0];
+    expect(filter).toEqual({ styleId: 'house', slug: 'jack' });
+    expect(change.$set).toMatchObject({ name: 'The Jack', steps: ['Bend', 'Rise'] });
+    expect(change.$set).not.toHaveProperty('videoId');
+    expect(options).toMatchObject({ upsert: true, runValidators: true });
+  });
+
+  it('looks up the title of a new video', async () => {
+    asAdmin();
+    vi.spyOn(LibraryEdit, 'findOne').mockReturnValue(chain(null));
+    const update = vi.spyOn(LibraryEdit, 'findOneAndUpdate').mockReturnValue(chain({}));
+    const original = app.locals.youtubeDetails;
+    app.locals.youtubeDetails = vi.fn().mockResolvedValue({ title: 'Jack tutorial', author: '' });
+    try {
+      const response = await request('/api/library/house/jack', { method: 'PUT', body: { videoUrl: 'https://youtu.be/UPZVAe8pKhI' } });
+      expect(response.status).toBe(200);
+      expect(update.mock.calls[0][1].$set).toMatchObject({ videoId: 'UPZVAe8pKhI', videoTitle: 'Jack tutorial' });
+    } finally {
+      app.locals.youtubeDetails = original;
+    }
+  });
+
+  it('rejects bad input before saving', async () => {
+    asAdmin();
+    const update = vi.spyOn(LibraryEdit, 'findOneAndUpdate');
+    const cases = [
+      ['/api/library/ballet/jack', { name: 'Plié' }, 404],
+      ['/api/library/house/Bad_Slug', { name: 'Bad' }, 400],
+      ['/api/library/house/jack', { steps: [] }, 400],
+      ['/api/library/house/jack', { steps: Array.from({ length: 13 }, () => 'Step') }, 400],
+      ['/api/library/house/jack', { videoUrl: 'https://example.com/watch?v=UPZVAe8pKhI' }, 400],
+      ['/api/library/house/jack', { hidden: 'yes' }, 400],
+      ['/api/library/house/jack', {}, 400]
+    ];
+    for (const [path, body, status] of cases) {
+      const response = await request(path, { method: 'PUT', body });
+      expect(response.status, path + ' ' + JSON.stringify(body)).toBe(status);
+    }
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('saves a new running order', async () => {
+    asAdmin();
+    const bulk = vi.spyOn(LibraryEdit, 'bulkWrite').mockResolvedValue({});
+    const response = await request('/api/library/house', { method: 'PUT', body: { order: ['loose-legs', 'jack'] } });
+    expect(response.status).toBe(200);
+    expect(bulk.mock.calls[0][0].map(op => [op.updateOne.filter.slug, op.updateOne.update.$set.order])).toEqual([['loose-legs', 0], ['jack', 1]]);
+    const duplicate = await request('/api/library/house', { method: 'PUT', body: { order: ['jack', 'jack'] } });
+    expect(duplicate.status).toBe(400);
+  });
+
+  it('restores a move by deleting its edit', async () => {
+    asAdmin();
+    vi.spyOn(LibraryEdit, 'deleteOne').mockResolvedValue({ deletedCount: 1 });
+    const response = await request('/api/library/house/jack', { method: 'DELETE' });
+    expect(response.status).toBe(200);
+    expect(LibraryEdit.deleteOne).toHaveBeenCalledWith({ styleId: 'house', slug: 'jack' });
+  });
+});
+
 describe('hardening', () => {
   it('does not advertise the framework', async () => {
     const response = await request('/api/styles', { authenticated: false });
